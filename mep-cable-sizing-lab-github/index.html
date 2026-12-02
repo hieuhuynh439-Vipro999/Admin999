@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electrical Sizing Lab VN | Tính toán Chọn cáp 22kV & 0.4kV (TCVN / IEC)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --navy: #0f172a;
+      --primary: #1b365d;
+      --primary-hover: #1e40af;
+      --teal: #0d9488;
+      --teal-bg: #f0fdfa;
+      --teal-border: #99f6e4;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --text: #1e293b;
+      --muted: #64748b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    /* Top Header */
+    header {
+      background: var(--navy);
+      color: #fff;
+      border-bottom: 3px solid var(--teal);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      background: var(--teal);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .tab-btn.active {
+      background: var(--teal);
+      color: #fff;
+      border-color: #2dd4bf;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Sub-toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+    .toolbar-left h2 {
+      font-size: 16px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toolbar-left p {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #e2e8f0; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    /* Two-column Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Cards & Form Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .card-header {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 12px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    input, select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      font-size: 13px;
+      font-family: var(--sans);
+      background: #fff;
+      color: var(--navy);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.15);
+    }
+
+    /* Results KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 760px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      font-family: var(--mono);
+      color: var(--navy);
+      margin: 4px 0 2px;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Verdict Banner */
+    .verdict-box {
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border: 1px solid;
+    }
+    .verdict-pass {
+      background: var(--teal-bg);
+      border-color: var(--teal-border);
+      color: #0f766e;
+    }
+    .verdict-fail {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: #b91c1c;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+    .badge-pass { background: #0d9488; color: #fff; }
+    .badge-fail { background: #dc2626; color: #fff; }
+    .badge-warn { background: #f59e0b; color: #fff; }
+
+    /* Working Steps Box */
+    .working-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+    .working-box .w-sec {
+      color: #5eead4;
+      font-weight: 700;
+      margin-top: 10px;
+      display: block;
+    }
+    .working-box .w-sec:first-child { margin-top: 0; }
+    .working-box .w-warn { color: #fca5a5; }
+    .working-box .w-ok { color: #6ee7b7; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+    th {
+      background: var(--primary);
+      color: #fff;
+      text-align: left;
+      padding: 9px 10px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+    }
+    td.text-col { font-family: var(--sans); }
+    tr:nth-child(even) { background: #f8fafc; }
+    tr.selected-row { background: #e0f2fe !important; font-weight: 700; }
+    td input {
+      padding: 4px 6px;
+      font-size: 12px;
+      font-family: var(--mono);
+      width: 78px;
+    }
+
+    /* Callout alert */
+    .alert-note {
+      background: var(--amber-bg);
+      border-left: 4px solid var(--amber);
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      color: #78350f;
+      margin-bottom: 14px;
+    }
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .scenario-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .scenario-card h3 { font-size: 14.5px; color: var(--primary); }
+    .scenario-card p { font-size: 12.8px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-badge">MEP LAB VN</span>
+      <div>
+        <div class="brand-title">Electrical Cable Sizing Lab (22kV &amp; 0.4kV)</div>
+        <div class="brand-sub">Chuẩn hóa theo TCVN 7447-5-52 • TCVN 9207 • TCVN 5935-2 / IEC 60502-2 • QCVN 25 &amp; 26:2025/BCT</div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="switchTab('lv')">Hạ thế · LV (0.4kV)</button>
+      <button class="tab-btn" onclick="switchTab('mv')">Trung thế · MV (22kV)</button>
+      <button class="tab-btn" onclick="switchTab('data')">Thư viện Cáp (Cadivi/IEC)</button>
+      <button class="tab-btn" onclick="switchTab('training')">Bài tập Tình huống</button>
+      <button class="tab-btn" onclick="switchTab('docs')">Công thức &amp; Quy chuẩn</button>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ==================== TAB 1: LV CABLE SIZING ==================== -->
+  <div id="tab-lv" class="tab-panel active">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <h2>Phòng tính toán Cáp Hạ thế (LV 380V / 400V / 220V)</h2>
+        <p>Kiểm tra 4 điều kiện: Phát nóng (I<sub>z</sub>) • Sụt áp (ΔU%) • Ngắn mạch đoạn nhiệt (I²t) • Sóng hài bậc 3 (IEC 60364-5-52 Annex E)</p>
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn" onclick="resetLV()">↺ Khôi phục mặc định (40°C VN)</button>
+        <button class="btn btn-primary" onclick="exportCase('lv')">↓ Xuất báo cáo JSON</button>
+      </div>
+    </div>
+
+    <div class="workspace-grid">
+      <!-- LV Inputs -->
+      <div>
+        <div class="card">
+          <div class="card-header">01 / Hệ thống &amp; Phụ tải</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Hệ thống điện</label>
+              <select id="lv_phase" onchange="calcLV()">
+                <option value="3" selected>3 pha AC (3P+N+PE)</option>
+                <option value="1">1 pha AC (1P+N+PE)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Điện áp định mức U (V)</label>
+              <input type="number" id="lv_u" value="380" step="10" oninput="calcLV()" />
+            </div>
+            <div class="form-group">
+              <label>Cơ sở công suất</label>
+              <select id="lv_basis" onchange="calcLV()">
+                <option value="elec" selected>Công suất điện P (kW)</option>
+                <option value="mech">Công suất cơ trục P (kW · có η)</option>
+                <option value="kva">Công suất biểu kiến S (kVA)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Giá trị tải (kW hoặc kVA)</label>
+              <input type="number" id="lv_p" value="120" step="1" oninput="calcLV()" />
+            </div>
+            <div class="form-group">
+              <label>Hệ số công suất cos φ</label>
+              <input type="number" id="lv_pf" value="0.85" step="0.01" min="0.1" max="1" oninput="calcLV()" />
+            </div>
+            <div class="form-group">
+              <label>Hiệu suất động cơ η (%)</label>
+              <input type="number" id="lv_eta" value="92" step="1" min="10" max="100" oninput="calcLV()" />
+              <span class="hint">Chỉ áp dụng khi chọn công suất cơ</span>
+            </div>
+            <div class="form-group full">
+              <label>Tỷ lệ Sóng hài bậc 3 trên dây pha THD<sub>I3</sub> (%)</label>
+              <input type="number" id="lv_thd3" value="0" step="1" min="0" max="100" oninput="calcLV()" />
+              <span class="hint">IEC 60364-5-52 Annex E: &gt;15% giảm tải 0.86; &gt;33% chọn theo dòng dây N = 3×I<sub>h3</sub></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">02 / Kết cấu Cáp &amp; Điều kiện Lắp đặt</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Vật liệu ruột dẫn</label>
+              <select id="lv_mat" onchange="populateLVSizes(); calcLV()">
+                <option value="Cu" selected>Đồng (Cu · α=0.00393)</option>
+                <option value="Al">Nhôm (Al · α=0.00403)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Cách điện</label>
+              <select id="lv_ins" onchange="calcLV()">
+                <option value="XLPE" selected>XLPE · 90 °C (k=143/94)</option>
+                <option value="PVC">PVC · 70 °C (k=115/76)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tiết diện chọn (mm²)</label>
+              <select id="lv_size" onchange="calcLV()"></select>
+            </div>
+            <div class="form-group">
+              <label>Số sợi song song / pha</label>
+              <select id="lv_parallel" onchange="calcLV()">
+                <option value="1" selected>1 sợi / pha</option>
+                <option value="2">2 sợi / pha</option>
+                <option value="3">3 sợi / pha</option>
+                <option value="4">4 sợi / pha</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Chiều dài tuyến 1 chiều L (m)</label>
+              <input type="number" id="lv_len" value="120" step="5" oninput="calcLV()" />
+            </div>
+            <div class="form-group">
+              <label>Phương pháp lắp đặt</label>
+              <select id="lv_method" onchange="calcLV()">
+                <option value="E" selected>Method E · Thang/khay cáp hở</option>
+                <option value="C">Method C · Kẹp trực tiếp tường/trần</option>
+                <option value="B2">Method B2 · Trong ống luồn / máng kín</option>
+                <option value="D1">Method D1 · Chôn ngầm trong ống HDPE</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nhiệt độ môi trường (°C)</label>
+              <input type="number" id="lv_temp" value="40" step="5" oninput="calcLV()" />
+              <span class="hint">Chuẩn VN: 40°C không khí / 30°C đất</span>
+            </div>
+            <div class="form-group">
+              <label>Hệ số nhóm k<sub>g</sub></label>
+              <input type="number" id="lv_kg" value="0.82" step="0.01" min="0.1" max="1" oninput="calcLV()" />
+              <span class="hint">1 mạch = 1.0; 3 mạch kề nhau = 0.82</span>
+            </div>
+            <div class="form-group">
+              <label>Hệ số nhiệt trở đất k<sub>s</sub> (D1)</label>
+              <input type="number" id="lv_ks" value="1.00" step="0.02" min="0.5" max="1.5" oninput="calcLV()" />
+              <span class="hint">Chuẩn 2.5 K·m/W = 1.00; 1.5 = 1.18</span>
+            </div>
+            <div class="form-group">
+              <label>Hệ số bổ sung k<sub>o</sub></label>
+              <input type="number" id="lv_ko" value="1.00" step="0.05" min="0.3" max="1.2" oninput="calcLV()" />
+              <span class="hint">Ví dụ hộp chống cháy kín = 0.75</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">03 / Giới hạn Sụt áp &amp; Ngắn mạch</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Giới hạn sụt áp ΔU<sub>max</sub> (%)</label>
+              <input type="number" id="lv_du_lim" value="3.0" step="0.5" oninput="calcLV()" />
+              <span class="hint">Chiếu sáng ≤ 3% · Động lực ≤ 5%</span>
+            </div>
+            <div class="form-group">
+              <label>Dòng ngắn mạch I<sub>sc</sub> (kA)</label>
+              <input type="number" id="lv_isc" value="18" step="1" oninput="calcLV()" />
+            </div>
+            <div class="form-group">
+              <label>Thời gian cắt bảo vệ t (s)</label>
+              <input type="number" id="lv_t" value="0.4" step="0.1" min="0.05" max="5" oninput="calcLV()" />
+            </div>
+            <div class="form-group">
+              <label>Tần số lưới (Hz)</label>
+              <select id="lv_freq" onchange="calcLV()">
+                <option value="50" selected>50 Hz (Việt Nam)</option>
+                <option value="60">60 Hz</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LV Results -->
+      <div>
+        <div id="lv_verdict" class="verdict-box verdict-pass"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Dòng tính toán I<sub>b</sub></div>
+            <div class="kpi-val" id="lv_kpi_ib">—</div>
+            <div class="kpi-sub" id="lv_kpi_in">Dây trung tính I<sub>N</sub>: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Dòng cho phép I<sub>z</sub></div>
+            <div class="kpi-val" id="lv_kpi_iz">—</div>
+            <div class="kpi-sub" id="lv_kpi_util">Mức mang tải: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Tổn thất điện áp ΔU</div>
+            <div class="kpi-val" id="lv_kpi_du">—</div>
+            <div class="kpi-sub" id="lv_kpi_du_v">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Chịu ngắn mạch I<sub>cw</sub></div>
+            <div class="kpi-val" id="lv_kpi_icw">—</div>
+            <div class="kpi-sub" id="lv_kpi_smin">Tiết diện tối thiểu S<sub>min</sub>: —</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span>Diễn giải Chi tiết Công thức &amp; Thế số (Show the Working)</span>
+            <span class="hint">TCVN 7447-5-52 / IEC 60364-5-52</span>
+          </div>
+          <div class="working-box" id="lv_working"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span>Bảng So sánh Toàn bộ Dải Tiết diện (Cùng điều kiện mạch)</span>
+            <span class="hint">Nhấn vào một dòng để chọn nhanh</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tiết diện (mm²)</th>
+                  <th>Cấu hình</th>
+                  <th>I<sub>z</sub> hiệu chỉnh (A)</th>
+                  <th>Mang tải (%)</th>
+                  <th>Sụt áp ΔU%</th>
+                  <th>I<sub>cw</sub> (kA)</th>
+                  <th>Đánh giá</th>
+                </tr>
+              </thead>
+              <tbody id="lv_compare_body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: MV 22kV CABLE SIZING ==================== -->
+  <div id="tab-mv" class="tab-panel">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <h2>Phòng tính toán Cáp Trung thế 22kV (12/20(24)kV XLPE)</h2>
+        <p>Kiểm tra phát nóng • Sụt áp lưới 22kV • Ổn định nhiệt ngắn mạch (IEC 60949) • Bán kính uốn cong R<sub>min</sub> &amp; Hố ga / Ống HDPE</p>
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn" onclick="resetMV()">↺ Khôi phục ví dụ Trạm 2.000 kVA</button>
+        <button class="btn btn-primary" onclick="exportCase('mv')">↓ Xuất báo cáo JSON</button>
+      </div>
+    </div>
+
+    <div class="alert-note">
+      <strong>Lưu ý chuyên ngành (22kV):</strong> Với các trạm biến áp công suất nhỏ và trung bình (400 – 2.500 kVA), dòng làm việc I<sub>b</sub> rất nhỏ (10 A – 66 A), nên <strong>điều kiện ổn định nhiệt ngắn mạch S<sub>min</sub> = I<sub>sc</sub>·√t / k</strong> mới là yếu tố quyết định tiết diện cáp chứ không phải dòng tải! Đồng thời cáp 3 lõi bắt buộc dùng giáp sợi thép (<strong>SWA</strong>), chỉ dùng giáp sợi nhôm (<strong>AWA</strong>) cho cáp 1 lõi.
+    </div>
+
+    <div class="workspace-grid">
+      <div>
+        <div class="card">
+          <div class="card-header">01 / Thông số Lưới Trung thế &amp; Trạm Biến áp</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Điện áp định mức U (kV)</label>
+              <select id="mv_u" onchange="calcMV()">
+                <option value="22" selected>22 kV (Chuẩn lưới phân phối VN)</option>
+                <option value="15">15 kV</option>
+                <option value="35">35 kV</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Công suất trạm / tuyến S (kVA)</label>
+              <input type="number" id="mv_s" value="2000" step="50" oninput="calcMV()" />
+            </div>
+            <div class="form-group">
+              <label>Hệ số công suất cos φ</label>
+              <input type="number" id="mv_pf" value="0.85" step="0.01" min="0.5" max="1" oninput="calcMV()" />
+            </div>
+            <div class="form-group">
+              <label>Chiều dài tuyến cáp L (m)</label>
+              <input type="number" id="mv_len" value="350" step="10" oninput="calcMV()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">02 / Quy cách Cáp 22kV &amp; Môi trường Lắp đặt</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Vật liệu ruột dẫn</label>
+              <select id="mv_mat" onchange="populateMVSizes(); calcMV()">
+                <option value="Cu" selected>Đồng (Cu · XLPE 90°C · k=143)</option>
+                <option value="Al">Nhôm (Al · XLPE 90°C · k=94)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tiết diện cáp 3 lõi (mm²)</label>
+              <select id="mv_size" onchange="calcMV()"></select>
+            </div>
+            <div class="form-group">
+              <label>Phương thức lắp đặt</label>
+              <select id="mv_method" onchange="calcMV()">
+                <option value="ground" selected>Chôn ngầm trong ống HDPE (Đất 30°C)</option>
+                <option value="air">Trên thang cáp trong không khí (40°C)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Hệ số nhóm k<sub>g</sub></label>
+              <input type="number" id="mv_kg" value="0.85" step="0.01" min="0.4" max="1" oninput="calcMV()" />
+            </div>
+            <div class="form-group">
+              <label>Hệ số ống ngầm / bọc chống cháy k<sub>d</sub></label>
+              <input type="number" id="mv_kd" value="0.85" step="0.01" min="0.5" max="1" oninput="calcMV()" />
+              <span class="hint">Ống ngầm = 0.85; Hộp Durasteel 2h = 0.75</span>
+            </div>
+            <div class="form-group">
+              <label>Giới hạn sụt áp ΔU<sub>max</sub> (%)</label>
+              <input type="number" id="mv_du_lim" value="5.0" step="0.5" oninput="calcMV()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">03 / Chế độ Ngắn mạch Lưới 22kV</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Dòng ngắn mạch I<sub>sc</sub> (kA)</label>
+              <input type="number" id="mv_isc" value="20" step="1" oninput="calcMV()" />
+              <span class="hint">Lưới 22kV VN thường 16kA – 25kA</span>
+            </div>
+            <div class="form-group">
+              <label>Thời gian cắt rơ-le 50/51 t (s)</label>
+              <input type="number" id="mv_t" value="1.0" step="0.1" min="0.1" max="3" oninput="calcMV()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div id="mv_verdict" class="verdict-box verdict-pass"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Dòng làm việc I<sub>b</sub></div>
+            <div class="kpi-val" id="mv_kpi_ib">—</div>
+            <div class="kpi-sub" id="mv_kpi_j">Mật độ dòng J: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Dòng cho phép I<sub>z</sub></div>
+            <div class="kpi-val" id="mv_kpi_iz">—</div>
+            <div class="kpi-sub" id="mv_kpi_util">Mức mang tải: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Tổn thất điện áp ΔU</div>
+            <div class="kpi-val" id="mv_kpi_du">—</div>
+            <div class="kpi-sub" id="mv_kpi_du_v">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Chịu ngắn mạch I<sub>cw</sub></div>
+            <div class="kpi-val" id="mv_kpi_icw">—</div>
+            <div class="kpi-sub" id="mv_kpi_smin">S<sub>min</sub> ngắn mạch: —</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span>Diễn giải Chi tiết &amp; Thông số Hạ tầng Ngầm (Hố ga / Ống HDPE)</span>
+            <span class="hint">TCVN 5935-2 / IEC 60502-2 / QCVN 26:2025/BCT</span>
+          </div>
+          <div class="working-box" id="mv_working"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span>So sánh Toàn bộ Tiết diện Cáp 22kV (3 Lõi XLPE/SWA)</span>
+            <span class="hint">Nhấn vào dòng để chọn nhanh</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Quy cách 22kV</th>
+                  <th>ĐK ngoài D (mm)</th>
+                  <th>R<sub>min</sub> uốn (m)</th>
+                  <th>I<sub>z</sub> hiệu chỉnh (A)</th>
+                  <th>Sụt áp ΔU%</th>
+                  <th>I<sub>cw</sub> (kA)</th>
+                  <th>Đánh giá</th>
+                </tr>
+              </thead>
+              <tbody id="mv_compare_body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: CABLE LIBRARY ==================== -->
+  <div id="tab-data" class="tab-panel">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <h2>Thư viện Dữ liệu Cáp Tham chiếu (Cadivi / Nexans / IEC 60364-5-52)</h2>
+        <p>Bạn có thể chỉnh sửa trực tiếp thông số R<sub>20</sub>, X<sub>50</sub> và dòng định mức cơ sở (30°C không khí / 20°C đất) rồi lưu vào trình duyệt.</p>
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn" onclick="restoreDefaultLibrary()">↺ Khôi phục dữ liệu gốc</button>
+        <button class="btn btn-primary" onclick="saveCableLibrary()">💾 Lưu thay đổi vào trình duyệt</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Bảng 1: Cáp Hạ thế Ruột Đồng (Cu) · Cách điện XLPE 90°C (Tham chiếu TCVN 7447-5-52 / Cadivi CXV)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tiết diện (mm²)</th>
+              <th>R<sub>20</sub> DC (Ω/km)</th>
+              <th>X<sub>50</sub> (Ω/km)</th>
+              <th>Method B2 (A)</th>
+              <th>Method C (A)</th>
+              <th>Method E (A)</th>
+              <th>Method D1 Đất (A)</th>
+              <th>ĐK ngoài D (mm)</th>
+            </tr>
+          </thead>
+          <tbody id="lib_lv_cu_body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Bảng 2: Cáp Trung thế 22kV (12/20(24)kV) · 3 Lõi Đồng XLPE/SWA (Tham chiếu TCVN 5935-2 / Cadivi)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tiết diện (mm²)</th>
+              <th>R<sub>20</sub> DC (Ω/km)</th>
+              <th>X<sub>50</sub> (Ω/km)</th>
+              <th>I<sub>0</sub> Trong đất 20°C (A)</th>
+              <th>I<sub>0</sub> Không khí 30°C (A)</th>
+              <th>ĐK ngoài D (mm)</th>
+              <th>Ống HDPE đề xuất</th>
+            </tr>
+          </thead>
+          <tbody id="lib_mv_cu_body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 4: TRAINING SCENARIOS ==================== -->
+  <div id="tab-training" class="tab-panel">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <h2>Bài tập Tình huống &amp; "Bẫy Kỹ thuật" Thực tế (Training Mode)</h2>
+        <p>Chọn một tình huống bên dưới để nạp tự động dữ liệu vào phòng tính toán và xem phân tích lỗi thường gặp của kỹ sư thiết kế.</p>
+      </div>
+    </div>
+
+    <div class="scenario-grid">
+      <div class="scenario-card">
+        <div>
+          <span class="badge badge-warn">TÌNH HUỐNG 1 · TRUNG THẾ 22kV</span>
+          <h3 style="margin-top:8px;">Bẫy chọn cáp 22kV cho Trạm 2.000 kVA chỉ theo dòng tải</h3>
+          <p style="margin-top:6px;">Dòng tải trạm 2.000 kVA ở 22kV chỉ là <strong>52,5 A</strong>. Nếu chọn cáp <strong>3C×95 mm²</strong> (chịu tới 212 A), cáp vẫn <strong>CHÁY</strong> khi ngắn mạch 20 kA trong 1 giây (vì S<sub>min</sub> = 139,9 mm²). Nhấn nạp bài để kiểm chứng.</p>
+        </div>
+        <button class="btn btn-primary" onclick="loadScenario(1)">▶ Nạp vào Phòng tính 22kV</button>
+      </div>
+
+      <div class="scenario-card">
+        <div>
+          <span class="badge badge-fail">TÌNH HUỐNG 2 · SÓNG HÀI BẬC 3</span>
+          <h3 style="margin-top:8px;">Quá nhiệt dây Trung tính tủ Dimmer / LED (THD<sub>I3</sub> = 42%)</h3>
+          <p style="margin-top:6px;">Tủ Dimmer sân khấu 250 kW (380V, PF=0.9) có dòng pha cơ bản 422 A. Khi sóng hài bậc 3 đạt 42%, dòng dây trung tính vọt lên <strong>I<sub>N</sub> = 531,7 A</strong> (vượt dòng pha!), bắt buộc chọn cáp theo dây N và giảm tải 0.86.</p>
+        </div>
+        <button class="btn btn-primary" onclick="loadScenario(2)">▶ Nạp vào Phòng tính Hạ thế</button>
+      </div>
+
+      <div class="scenario-card">
+        <div>
+          <span class="badge badge-pass">TÌNH HUỐNG 3 · NHIỆT ĐỚI VIỆT NAM</span>
+          <h3 style="margin-top:8px;">Tuyến cáp động lực dài 140 m trong phòng kỹ thuật 40°C</h3>
+          <p style="margin-top:6px;">Tải 215 A (380V), dài 140 m, đi trên thang cáp (Method E) ở môi trường 40°C (k<sub>t</sub>=0.91) và đi nhóm 3 mạch (k<sub>g</sub>=0.82). Kiểm tra ranh giới giữa cỡ 150 mm² và 185 mm².</p>
+        </div>
+        <button class="btn btn-primary" onclick="loadScenario(3)">▶ Nạp vào Phòng tính Hạ thế</button>
+      </div>
+
+      <div class="scenario-card">
+        <div>
+          <span class="badge badge-warn">TÌNH HUỐNG 4 · CÁP NGẦM D1</span>
+          <h3 style="margin-top:8px;">Tuyến cáp ngầm 250 kVA chôn trong ống HDPE (Đất 30°C)</h3>
+          <p style="margin-top:6px;">Cấp điện cho trạm phụ cách 180 m bằng cáp ngầm Method D1, 2 ống đi sát nhau (k<sub>g</sub>=0.85), đất 30°C (k<sub>t</sub>=0.93). Kiểm tra sụt áp và giải pháp đi 2 sợi song song.</p>
+        </div>
+        <button class="btn btn-primary" onclick="loadScenario(4)">▶ Nạp vào Phòng tính Hạ thế</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 5: METHOD & STANDARDS ==================== -->
+  <div id="tab-docs" class="tab-panel">
+    <div class="card">
+      <div class="card-header">Hệ thống Công thức &amp; Quy chuẩn Pháp lý Áp dụng (Cập nhật 2026)</div>
+      <div style="display:grid; gap:12px; font-size:13.5px;">
+        <p><strong>1. Hệ quy chiếu văn bản pháp quy Việt Nam hiện hành:</strong></p>
+        <ul style="margin-left:20px; display:grid; gap:6px;">
+          <li><strong>QCVN 25:2025/BCT</strong> (Thông tư 41/2025/TT-BCT, hiệu lực 08/08/2025): Quy chuẩn kỹ thuật quốc gia về An toàn điện (thay thế hoàn toàn QCVN 01:2020/BCT).</li>
+          <li><strong>QCVN 26:2025/BCT</strong> (Thông tư 51/2025/TT-BCT, hiệu lực 01/06/2026): Quy chuẩn kỹ thuật quốc gia về Kỹ thuật điện – Hệ thống lưới điện đến 500 kV (thay thế 11 TCN 18~21:2006 đã bị bãi bỏ bởi TT 12/2026/TT-BCT).</li>
+          <li><strong>TCVN 7447-5-52:2010 (IEC 60364-5-52) &amp; TCVN 9207:2012:</strong> Lựa chọn và lắp đặt hệ thống đi dây, dòng điện cho phép I<sub>z</sub>, sụt áp và hệ số giảm tải do sóng hài bậc 3 (Phụ lục E).</li>
+          <li><strong>TCVN 5935-2 (IEC 60502-2) &amp; IEC 60949:</strong> Cáp lực trung thế 12/20(24)kV cách điện XLPE và kiểm tra ổn định nhiệt ngắn mạch đoạn nhiệt.</li>
+        </ul>
+
+        <p style="margin-top:8px;"><strong>2. Các công thức tính toán cốt lõi trong ứng dụng:</strong></p>
+        <div class="working-box">
+<span class="w-sec">01 / DÒNG ĐIỆN TÍNH TOÁN (DESIGN CURRENT)</span>
+• 3 pha cân bằng: Ib = (P × 1000) / (√3 × U_LL × cosφ × η)   [A]   (với η = 1 nếu nhập công suất điện kW)
+• 1 pha:          Ib = (P × 1000) / (U_LN × cosφ × η)        [A]
+• Sóng hài bậc 3: IN = 3 × (THD_I3 / 100) × Ib               [A]
+
+<span class="w-sec">02 / DÒNG ĐIỆN CHO PHÉP HIỆU CHỈNH (CORRECTED AMPACITY)</span>
+• Iz = N_parallel × Itable × kt × ks × kg × ko × kh          [A]
+• Hệ số nhiệt độ XLPE 90°C: kt_air = √((90 - T_amb)/(90 - 30)) | kt_gnd = √((90 - T_soil)/(90 - 20))
+• Hệ số hài bậc 3 (IEC 60364-5-52 Annex E):
+  - THD_I3 ≤ 15%: kh = 1.00 (chọn theo Ib)
+  - 15% &lt; THD_I3 ≤ 33%: kh = 0.86 (chọn theo Ib)
+  - 33% &lt; THD_I3 ≤ 45%: kh = 0.86 (chọn theo dòng trung tính IN)
+  - THD_I3 &gt; 45%: kh = 1.00 (chọn theo dòng trung tính IN)
+
+<span class="w-sec">03 / TỔN THẤT ĐIỆN ÁP XÁC LẬP (VOLTAGE DROP)</span>
+• R(θ) = R20 × [1 + α × (θ - 20)]   [Ω/km]   (α_Cu = 0.00393 /°C; α_Al = 0.00403 /°C)
+• X(f) = X50 × (f / 50)             [Ω/km]
+• ΔU   = b × (Ib / N_parallel) × (R(θ)·cosφ + X(f)·sinφ) × (L / 1000)   [V]   (b = √3 cho 3 pha, 2 cho 1 pha)
+• ΔU%  = (ΔU / U) × 100%
+
+<span class="w-sec">04 / ỔN ĐỊNH NHIỆT NGẮN MẠCH ĐOẠN NHIỆT (ADIABATIC SHORT-CIRCUIT)</span>
+• I_allow = (N_parallel × k × S) / (√t × 1000)   [kA]
+• S_min   = (I_sc × 1000 × √t) / (N_parallel × k) [mm²]
+• Hằng số k: Đồng XLPE (90→250°C) = 143 | Nhôm XLPE = 94 | Đồng PVC (70→160°C) = 115 | Nhôm PVC = 76
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ==================== REFERENCE CABLE DATASETS (CADIVI / NEXANS / IEC) ====================
+const DEFAULT_LV_CU = [
+  { size: 4,   r20: 4.61,   x50: 0.095, B2: 31,  C: 36,  E: 40,  D1: 38,  d: 14 },
+  { size: 6,   r20: 3.08,   x50: 0.090, B2: 40,  C: 46,  E: 51,  D1: 48,  d: 15 },
+  { size: 10,  r20: 1.83,   x50: 0.086, B2: 54,  C: 63,  E: 70,  D1: 64,  d: 17 },
+  { size: 16,  r20: 1.15,   x50: 0.082, B2: 73,  C: 85,  E: 94,  D1: 83,  d: 20 },
+  { size: 25,  r20: 0.727,  x50: 0.080, B2: 95,  C: 112, E: 119, D1: 106, d: 24 },
+  { size: 35,  r20: 0.524,  x50: 0.079, B2: 117, C: 138, E: 148, D1: 128, d: 27 },
+  { size: 50,  r20: 0.387,  x50: 0.078, B2: 141, C: 168, E: 180, D1: 151, d: 31 },
+  { size: 70,  r20: 0.268,  x50: 0.077, B2: 179, C: 213, E: 232, D1: 186, d: 35 },
+  { size: 95,  r20: 0.193,  x50: 0.076, B2: 216, C: 258, E: 282, D1: 221, d: 40 },
+  { size: 120, r20: 0.153,  x50: 0.075, B2: 249, C: 299, E: 328, D1: 251, d: 44 },
+  { size: 150, r20: 0.124,  x50: 0.075, B2: 285, C: 344, E: 379, D1: 283, d: 49 },
+  { size: 185, r20: 0.0991, x50: 0.074, B2: 324, C: 392, E: 434, D1: 318, d: 54 },
+  { size: 240, r20: 0.0754, x50: 0.074, B2: 380, C: 461, E: 514, D1: 366, d: 61 },
+  { size: 300, r20: 0.0601, x50: 0.073, B2: 435, C: 530, E: 593, D1: 412, d: 68 },
+  { size: 400, r20: 0.0470, x50: 0.073, B2: 502, C: 615, E: 690, D1: 470, d: 77 }
+];
+
+const DEFAULT_MV_CU = [
+  { size: 50,  r20: 0.387,  x50: 0.128, ground: 185, air: 205, d: 54, pipe: "HDPE D130/160" },
+  { size: 70,  r20: 0.268,  x50: 0.122, ground: 225, air: 255, d: 58, pipe: "HDPE D130/160" },
+  { size: 95,  r20: 0.193,  x50: 0.118, ground: 265, air: 305, d: 63, pipe: "HDPE D160/205" },
+  { size: 120, r20: 0.153,  x50: 0.114, ground: 300, air: 350, d: 67, pipe: "HDPE D160/205" },
+  { size: 150, r20: 0.124,  x50: 0.110, ground: 335, air: 395, d: 71, pipe: "HDPE D160/205" },
+  { size: 185, r20: 0.0991, x50: 0.107, ground: 375, air: 450, d: 76, pipe: "HDPE D160/205" },
+  { size: 240, r20: 0.0754, x50: 0.103, ground: 430, air: 525, d: 83, pipe: "HDPE D200/260" },
+  { size: 300, r20: 0.0601, x50: 0.100, ground: 485, air: 600, d: 89, pipe: "HDPE D200/260" }
+];
+
+let libLV = JSON.parse(localStorage.getItem('mep_lab_lv_cu')) || JSON.parse(JSON.stringify(DEFAULT_LV_CU));
+let libMV = JSON.parse(localStorage.getItem('mep_lab_mv_cu')) || JSON.parse(JSON.stringify(DEFAULT_MV_CU));
+
+// ==================== NAVIGATION & INITIALIZATION ====================
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + tabId).classList.add('active');
+}
+
+function populateLVSizes() {
+  const sel = document.getElementById('lv_size');
+  const cur = parseFloat(sel.value) || 120;
+  sel.innerHTML = libLV.map(r => `<option value="${r.size}" ${r.size === cur ? 'selected' : ''}>${r.size} mm²</option>`).join('');
+}
+
+function populateMVSizes() {
+  const sel = document.getElementById('mv_size');
+  const cur = parseFloat(sel.value) || 150;
+  sel.innerHTML = libMV.map(r => `<option value="${r.size}" ${r.size === cur ? 'selected' : ''}>3C × ${r.size} mm²</option>`).join('');
+}
+
+// ==================== LV CALCULATION ENGINE ====================
+function evaluateLVRow(row, params) {
+  const { phase, U, P, basis, pf, eta, thd3, mat, ins, nPar, len, method, temp, kg, ks, ko, duLim, isc, tClear, freq } = params;
+  const m = phase === 3 ? Math.sqrt(3) : 1.0;
+  const b = phase === 3 ? Math.sqrt(3) : 2.0;
+
+  let Ib = 0;
+  if (basis === 'mech') Ib = (P * 1000) / (m * U * pf * (eta / 100));
+  else if (basis === 'elec') Ib = (P * 1000) / (m * U * pf);
+  else Ib = (P * 1000) / (m * U);
+
+  const Ih3 = phase === 3 ? (thd3 / 100) * Ib : 0;
+  const IN = phase === 3 ? 3 * Ih3 : Ib;
+
+  // Harmonic derating & governing current per IEC 60364-5-52 Annex E
+  let kh = 1.0;
+  let governingI = Ib;
+  let harmNote = "Không giảm tải sóng hài (kh = 1.00)";
+  if (phase === 3 && thd3 > 15 && thd3 <= 33) {
+    kh = 0.86;
+    governingI = Ib;
+    harmNote = "Hài bậc 3 (15–33%): Giảm tải kh = 0.86 theo dây pha";
+  } else if (phase === 3 && thd3 > 33 && thd3 <= 45) {
+    kh = 0.86;
+    governingI = IN;
+    harmNote = "Hài bậc 3 (33–45%): Chọn theo dòng dây N (IN) & kh = 0.86";
+  } else if (phase === 3 && thd3 > 45) {
+    kh = 1.00;
+    governingI = IN;
+    harmNote = "Hài bậc 3 (>45%): Chọn trực tiếp theo dòng dây N (IN)";
+  }
+
+  // Temperature factor kt (XLPE 90C, PVC 70C; Air ref 30C, Ground D1 ref 20C)
+  const maxTheta = ins === 'XLPE' ? 90 : 70;
+  const refTemp = method === 'D1' ? 20 : 30;
+  const kt = temp <= refTemp ? 1.0 : Math.sqrt(Math.max(0.1, (maxTheta - temp) / (maxTheta - refTemp)));
+  const effKs = method === 'D1' ? ks : 1.0;
+
+  // Base ampacity adjusted for Aluminium (~0.78 of Cu) & PVC (~0.82 of XLPE)
+  let Itable = row[method] || row.E;
+  if (mat === 'Al') Itable = Itable * 0.78;
+  if (ins === 'PVC') Itable = Itable * 0.82;
+
+  const Iz = nPar * Itable * kt * effKs * kg * ko * kh;
+
+  // Conductor resistance & voltage drop
+  const r20 = mat === 'Cu' ? row.r20 : row.r20 * 1.64;
+  const alpha = mat === 'Cu' ? 0.00393 : 0.00403;
+  const rTheta = r20 * (1 + alpha * (maxTheta - 20));
+  const xFreq = row.x50 * (freq / 50);
+  const sinPhi = Math.sqrt(Math.max(0, 1 - pf * pf));
+  const dU = b * (Ib / nPar) * (rTheta * pf + xFreq * sinPhi) * (len / 1000);
+  const dUPct = (dU / U) * 100;
+
+  // Adiabatic short circuit
+  let kFactor = 143;
+  if (mat === 'Cu' && ins === 'XLPE') kFactor = 143;
+  else if (mat === 'Al' && ins === 'XLPE') kFactor = 94;
+  else if (mat === 'Cu' && ins === 'PVC') kFactor = row.size <= 300 ? 115 : 103;
+  else if (mat === 'Al' && ins === 'PVC') kFactor = row.size <= 300 ? 76 : 68;
+
+  const Icw = (nPar * kFactor * row.size) / (Math.sqrt(tClear) * 1000);
+  const Smin = (isc * 1000 * Math.sqrt(tClear)) / (nPar * kFactor);
+
+  const passAmp = governingI <= Iz;
+  const passVD = dUPct <= duLim;
+  const passSC = Icw >= isc;
+
+  return {
+    Ib, IN, governingI, harmNote, Itable, kt, effKs, kh, Iz,
+    r20, rTheta, xFreq, dU, dUPct, kFactor, Icw, Smin,
+    passAmp, passVD, passSC, passAll: passAmp && passVD && passSC
+  };
+}
+
+function calcLV() {
+  const params = {
+    phase: parseInt(document.getElementById('lv_phase').value),
+    U: parseFloat(document.getElementById('lv_u').value) || 380,
+    P: parseFloat(document.getElementById('lv_p').value) || 0,
+    basis: document.getElementById('lv_basis').value,
+    pf: parseFloat(document.getElementById('lv_pf').value) || 0.85,
+    eta: parseFloat(document.getElementById('lv_eta').value) || 92,
+    thd3: parseFloat(document.getElementById('lv_thd3').value) || 0,
+    mat: document.getElementById('lv_mat').value,
+    ins: document.getElementById('lv_ins').value,
+    size: parseFloat(document.getElementById('lv_size').value) || 120,
+    nPar: parseInt(document.getElementById('lv_parallel').value) || 1,
+    len: parseFloat(document.getElementById('lv_len').value) || 100,
+    method: document.getElementById('lv_method').value,
+    temp: parseFloat(document.getElementById('lv_temp').value) || 40,
+    kg: parseFloat(document.getElementById('lv_kg').value) || 1.0,
+    ks: parseFloat(document.getElementById('lv_ks').value) || 1.0,
+    ko: parseFloat(document.getElementById('lv_ko').value) || 1.0,
+    duLim: parseFloat(document.getElementById('lv_du_lim').value) || 3.0,
+    isc: parseFloat(document.getElementById('lv_isc').value) || 18,
+    tClear: parseFloat(document.getElementById('lv_t').value) || 0.4,
+    freq: parseFloat(document.getElementById('lv_freq').value) || 50
+  };
+
+  const selRow = libLV.find(r => r.size === params.size) || libLV[9];
+  const res = evaluateLVRow(selRow, params);
+
+  // Verdict Banner
+  const vBox = document.getElementById('lv_verdict');
+  vBox.className = 'verdict-box ' + (res.passAll ? 'verdict-pass' : 'verdict-fail');
+  vBox.innerHTML = `
+    <div>
+      <strong style="font-size:15px;">${res.passAll ? '✓ ĐẠT YÊU CẦU THIẾT KẾ (PASS)' : '✕ KHÔNG ĐẠT — CẦN TĂNG TIẾT DIỆN HOẶC SỐ SỢI (FAIL)'}</strong>
+      <div style="font-size:12.5px; margin-top:2px;">
+        Quy cách đang chọn: <strong>${params.nPar} × (4C×${selRow.size} mm²) ${params.mat}/${params.ins}</strong> · Dài ${params.len} m · Method ${params.method}
+      </div>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <span class="badge ${res.passAmp ? 'badge-pass' : 'badge-fail'}">Phát nóng: ${res.passAmp ? 'PASS' : 'FAIL'}</span>
+      <span class="badge ${res.passVD ? 'badge-pass' : 'badge-fail'}">Sụt áp: ${res.passVD ? 'PASS' : 'FAIL'}</span>
+      <span class="badge ${res.passSC ? 'badge-pass' : 'badge-fail'}">Ngắn mạch: ${res.passSC ? 'PASS' : 'FAIL'}</span>
+    </div>
+  `;
+
+  // KPIs
+  document.getElementById('lv_kpi_ib').textContent = `${res.Ib.toFixed(1)} A`;
+  document.getElementById('lv_kpi_in').textContent = `Dòng dây N: ${res.IN.toFixed(1)} A (Chọn theo: ${res.governingI.toFixed(1)} A)`;
+  document.getElementById('lv_kpi_iz').textContent = `${res.Iz.toFixed(1)} A`;
+  document.getElementById('lv_kpi_util').textContent = `Mức mang tải: ${(res.governingI / res.Iz * 100).toFixed(1)}%`;
+  document.getElementById('lv_kpi_du').textContent = `${res.dUPct.toFixed(2)} %`;
+  document.getElementById('lv_kpi_du_v').textContent = `${res.dU.toFixed(2)} V / Giới hạn ${params.duLim}%`;
+  document.getElementById('lv_kpi_icw').textContent = `${res.Icw.toFixed(2)} kA`;
+  document.getElementById('lv_kpi_smin').textContent = `S_min ngắn mạch: ${res.Smin.toFixed(1)} mm² / pha`;
+
+  // Working steps
+  document.getElementById('lv_working').innerHTML = `
+<span class="w-sec">01 / DÒNG ĐIỆN TÍNH TOÁN (TCVN 7447-5-52)</span>
+Ib = ${params.P} × 1000 / (${params.phase === 3 ? '√3' : '1'} × ${params.U} × ${params.pf}${params.basis === 'mech' ? ' × ' + (params.eta/100).toFixed(2) : ''}) = <strong>${res.Ib.toFixed(2)} A</strong>
+Dòng hài bậc 3 dây trung tính: IN = 3 × (${params.thd3}% × ${res.Ib.toFixed(2)}) = <strong>${res.IN.toFixed(2)} A</strong> → ${res.harmNote}
+
+<span class="w-sec">02 / KIỂM TRA PHÁT NÓNG DÀI HẠN (Iz ≥ I_chọn)</span>
+Iz = ${params.nPar} sợi × ${res.Itable.toFixed(0)} A × kt(${res.kt.toFixed(3)}) × ks(${res.effKs.toFixed(2)}) × kg(${params.kg}) × ko(${params.ko}) × kh(${res.kh}) = <strong>${res.Iz.toFixed(2)} A</strong>
+Đối chiếu: I_chọn = ${res.governingI.toFixed(2)} A ${res.passAmp ? '<span class="w-ok">≤ Iz (' + res.Iz.toFixed(2) + ' A) → ĐẠT</span>' : '<span class="w-warn">&gt; Iz (' + res.Iz.toFixed(2) + ' A) → QUÁ TẢI!</span>'}
+
+<span class="w-sec">03 / KIỂM TRA TỔN THẤT ĐIỆN ÁP (ΔU% ≤ ${params.duLim}%)</span>
+R(${params.ins === 'XLPE' ? 90 : 70}°C) = ${res.r20.toFixed(4)} × [1 + ${params.mat === 'Cu' ? '0.00393' : '0.00403'} × (${params.ins === 'XLPE' ? 90 : 70} - 20)] = ${res.rTheta.toFixed(4)} Ω/km | X = ${res.xFreq.toFixed(4)} Ω/km
+ΔU = ${params.phase === 3 ? '√3' : '2'} × (${res.Ib.toFixed(2)} / ${params.nPar}) × (${res.rTheta.toFixed(4)}×${params.pf} + ${res.xFreq.toFixed(4)}×${Math.sqrt(1 - params.pf*params.pf).toFixed(3)}) × (${params.len}/1000) = <strong>${res.dU.toFixed(2)} V (${res.dUPct.toFixed(2)}%)</strong> ${res.passVD ? '<span class="w-ok">→ ĐẠT</span>' : '<span class="w-warn">→ VƯỢT GIỚI HẠN!</span>'}
+
+<span class="w-sec">04 / ỔN ĐỊNH NHIỆT NGẮN MẠCH ĐOẠN NHIỆT (IEC 60364-4-43)</span>
+Icw = (${params.nPar} × ${res.kFactor} × ${selRow.size}) / (√${params.tClear} × 1000) = <strong>${res.Icw.toFixed(2)} kA</strong> | S_min = (${params.isc}×1000×√${params.tClear}) / (${params.nPar}×${res.kFactor}) = <strong>${res.Smin.toFixed(1)} mm²</strong> ${res.passSC ? '<span class="w-ok">→ ĐẠT</span>' : '<span class="w-warn">→ KHÔNG ĐỦ BỀN NHIỆT!</span>'}
+  `;
+
+  // Comparison Table
+  const tbody = document.getElementById('lv_compare_body');
+  tbody.innerHTML = libLV.filter(r => r.size >= 10).map(r => {
+    const c = evaluateLVRow(r, params);
+    const isSel = r.size === params.size;
+    return `<tr class="${isSel ? 'selected-row' : ''}" style="cursor:pointer" onclick="document.getElementById('lv_size').value=${r.size}; calcLV();">
+      <td>${r.size} mm²</td>
+      <td class="text-col">${params.nPar}×${params.mat}/${params.ins}</td>
+      <td>${c.Iz.toFixed(1)} A</td>
+      <td>${(c.governingI / c.Iz * 100).toFixed(1)}%</td>
+      <td>${c.dUPct.toFixed(2)}%</td>
+      <td>${c.Icw.toFixed(2)} kA</td>
+      <td><span class="badge ${c.passAll ? 'badge-pass' : 'badge-fail'}">${c.passAll ? 'PASS' : 'FAIL'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ==================== MV 22kV CALCULATION ENGINE ====================
+function evaluateMVRow(row, params) {
+  const { U_kV, S_kVA, pf, len, mat, method, kg, kd, duLim, isc, tClear } = params;
+  const Ib = S_kVA / (Math.sqrt(3) * U_kV);
+  const J = Ib / row.size;
+
+  const baseAmp = method === 'ground' ? row.ground : row.air;
+  const matFactor = mat === 'Cu' ? 1.0 : 0.78;
+  // Ground 30C vs 20C ref -> kt = 0.93; Air 40C vs 30C ref -> kt = 0.91
+  const kt = method === 'ground' ? 0.93 : 0.91;
+  const Iz = baseAmp * matFactor * kt * kg * kd;
+
+  const r20 = mat === 'Cu' ? row.r20 : row.r20 * 1.64;
+  const alpha = mat === 'Cu' ? 0.00393 : 0.00403;
+  const r90 = r20 * (1 + alpha * 70);
+  const sinPhi = Math.sqrt(Math.max(0, 1 - pf * pf));
+  const dU = Math.sqrt(3) * Ib * (r90 * pf + row.x50 * sinPhi) * (len / 1000);
+  const dUPct = (dU / (U_kV * 1000)) * 100;
+
+  const kFactor = mat === 'Cu' ? 143 : 94;
+  const Icw = (kFactor * row.size) / (Math.sqrt(tClear) * 1000);
+  const Smin = (isc * 1000 * Math.sqrt(tClear)) / kFactor;
+  const rBendM = (15 * row.d) / 1000;
+
+  const passAmp = Ib <= Iz;
+  const passVD = dUPct <= duLim;
+  const passSC = Icw >= isc;
+
+  return {
+    Ib, J, baseAmp, kt, Iz, r90, dU, dUPct, kFactor, Icw, Smin, rBendM,
+    passAmp, passVD, passSC, passAll: passAmp && passVD && passSC
+  };
+}
+
+function calcMV() {
+  const params = {
+    U_kV: parseFloat(document.getElementById('mv_u').value) || 22,
+    S_kVA: parseFloat(document.getElementById('mv_s').value) || 2000,
+    pf: parseFloat(document.getElementById('mv_pf').value) || 0.85,
+    len: parseFloat(document.getElementById('mv_len').value) || 350,
+    mat: document.getElementById('mv_mat').value,
+    size: parseFloat(document.getElementById('mv_size').value) || 150,
+    method: document.getElementById('mv_method').value,
+    kg: parseFloat(document.getElementById('mv_kg').value) || 0.85,
+    kd: parseFloat(document.getElementById('mv_kd').value) || 0.85,
+    duLim: parseFloat(document.getElementById('mv_du_lim').value) || 5.0,
+    isc: parseFloat(document.getElementById('mv_isc').value) || 20,
+    tClear: parseFloat(document.getElementById('mv_t').value) || 1.0
+  };
+
+  const selRow = libMV.find(r => r.size === params.size) || libMV[4];
+  const res = evaluateMVRow(selRow, params);
+
+  const vBox = document.getElementById('mv_verdict');
+  vBox.className = 'verdict-box ' + (res.passAll ? 'verdict-pass' : 'verdict-fail');
+  vBox.innerHTML = `
+    <div>
+      <strong style="font-size:15px;">${res.passAll ? '✓ ĐẠT CHUẨN TRUNG THẾ 22kV (PASS)' : '✕ KHÔNG ĐẠT — VI PHẠM NGẮN MẠCH HOẶC PHÁT NÓNG (FAIL)'}</strong>
+      <div style="font-size:12.5px; margin-top:2px;">
+        Quy cách: <strong>3C × ${selRow.size} mm² ${params.mat}/XLPE/SWA/LSF 12/20(24)kV</strong> · Ống đề xuất: <strong>${selRow.pipe}</strong>
+      </div>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <span class="badge ${res.passAmp ? 'badge-pass' : 'badge-fail'}">Phát nóng: ${res.passAmp ? 'PASS' : 'FAIL'}</span>
+      <span class="badge ${res.passVD ? 'badge-pass' : 'badge-fail'}">Sụt áp: ${res.passVD ? 'PASS' : 'FAIL'}</span>
+      <span class="badge ${res.passSC ? 'badge-pass' : 'badge-fail'}">Ngắn mạch: ${res.passSC ? 'PASS' : 'FAIL'}</span>
+    </div>
+  `;
+
+  document.getElementById('mv_kpi_ib').textContent = `${res.Ib.toFixed(2)} A`;
+  document.getElementById('mv_kpi_j').textContent = `Mật độ dòng J = ${res.J.toFixed(3)} A/mm²`;
+  document.getElementById('mv_kpi_iz').textContent = `${res.Iz.toFixed(1)} A`;
+  document.getElementById('mv_kpi_util').textContent = `Mức mang tải: ${(res.Ib / res.Iz * 100).toFixed(1)}%`;
+  document.getElementById('mv_kpi_du').textContent = `${res.dUPct.toFixed(3)} %`;
+  document.getElementById('mv_kpi_du_v').textContent = `${res.dU.toFixed(2)} V / Giới hạn ${params.duLim}%`;
+  document.getElementById('mv_kpi_icw').textContent = `${res.Icw.toFixed(2)} kA`;
+  document.getElementById('mv_kpi_smin').textContent = `S_min (20kA/1s): ${res.Smin.toFixed(1)} mm²`;
+
+  document.getElementById('mv_working').innerHTML = `
+<span class="w-sec">01 / DÒNG LÀM VIỆC TRUNG THẾ (${params.U_kV} kV)</span>
+Ib = ${params.S_kVA} / (√3 × ${params.U_kV}) = <strong>${res.Ib.toFixed(2)} A</strong> | Mật độ dòng J = ${res.Ib.toFixed(2)} / ${selRow.size} = <strong>${res.J.toFixed(3)} A/mm²</strong>
+
+<span class="w-sec">02 / KIỂM TRA PHÁT NÓNG HIỆU CHỈNH (Môi trường Việt Nam: Đất 30°C / Không khí 40°C)</span>
+Iz = ${res.baseAmp} A × kt(${res.kt}) × kg(${params.kg}) × kd(${params.kd}) = <strong>${res.Iz.toFixed(1)} A</strong> ${res.passAmp ? '<span class="w-ok">≥ Ib → ĐẠT</span>' : '<span class="w-warn">&lt; Ib → KHÔNG ĐẠT!</span>'}
+
+<span class="w-sec">03 / TỔN THẤT ĐIỆN ÁP &amp; ỔN ĐỊNH NHIỆT NGẮN MẠCH (IEC 60502-2 / IEC 60949)</span>
+ΔU = √3 × ${res.Ib.toFixed(2)} × (${res.r90.toFixed(4)}×${params.pf} + ${selRow.x50}×${Math.sqrt(1 - params.pf*params.pf).toFixed(3)}) × (${params.len}/1000) = <strong>${res.dU.toFixed(2)} V (${res.dUPct.toFixed(3)}%)</strong>
+Icw = (${res.kFactor} × ${selRow.size}) / (√${params.tClear} × 1000) = <strong>${res.Icw.toFixed(2)} kA</strong> | S_min = <strong>${res.Smin.toFixed(1)} mm²</strong> ${res.passSC ? '<span class="w-ok">→ ĐẠT</span>' : '<span class="w-warn">→ KHÔNG ĐẠT NGẮN MẠCH!</span>'}
+
+<span class="w-sec">04 / THÔNG SỐ XÂY DỰNG HẠ TẦNG NGẦM (QCVN 26:2025/BCT)</span>
+• Đường kính ngoài cáp D ≈ ${selRow.d} mm → Bán kính uốn cong tối thiểu R_min ≥ 15 × D = <strong>${res.rBendM.toFixed(2)} m</strong>
+• Ống luồn ngầm khuyến nghị: <strong>${selRow.pipe}</strong> | Hố ga kéo cáp 22kV lọt lòng tối thiểu: <strong>1.500 × 1.500 × 1.500 mm</strong>
+  `;
+
+  const tbody = document.getElementById('mv_compare_body');
+  tbody.innerHTML = libMV.map(r => {
+    const c = evaluateMVRow(r, params);
+    const isSel = r.size === params.size;
+    return `<tr class="${isSel ? 'selected-row' : ''}" style="cursor:pointer" onclick="document.getElementById('mv_size').value=${r.size}; calcMV();">
+      <td>3C × ${r.size} mm²</td>
+      <td>${r.d} mm</td>
+      <td>${c.rBendM.toFixed(2)} m</td>
+      <td>${c.Iz.toFixed(1)} A</td>
+      <td>${c.dUPct.toFixed(3)}%</td>
+      <td>${c.Icw.toFixed(2)} kA</td>
+      <td><span class="badge ${c.passAll ? 'badge-pass' : 'badge-fail'}">${c.passAll ? 'PASS' : 'FAIL'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ==================== EDITABLE CABLE DATA LIBRARY ====================
+function renderLibraryTables() {
+  document.getElementById('lib_lv_cu_body').innerHTML = libLV.map((r, i) => `
+    <tr>
+      <td><strong>${r.size} mm²</strong></td>
+      <td><input type="number" step="0.0001" value="${r.r20}" onchange="libLV[${i}].r20=parseFloat(this.value)" /></td>
+      <td><input type="number" step="0.001" value="${r.x50}" onchange="libLV[${i}].x50=parseFloat(this.value)" /></td>
+      <td><input type="number" step="1" value="${r.B2}" onchange="libLV[${i}].B2=parseFloat(this.value)" /></td>
+      <td><input type="number" step="1" value="${r.C}" onchange="libLV[${i}].C=parseFloat(this.value)" /></td>
+      <td><input type="number" step="1" value="${r.E}" onchange="libLV[${i}].E=parseFloat(this.value)" /></td>
+      <td><input type="number" step="1" value="${r.D1}" onchange="libLV[${i}].D1=parseFloat(this.value)" /></td>
+      <td>${r.d} mm</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('lib_mv_cu_body').innerHTML = libMV.map((r, i) => `
+    <tr>
+      <td><strong>3C × ${r.size} mm²</strong></td>
+      <td><input type="number" step="0.0001" value="${r.r20}" onchange="libMV[${i}].r20=parseFloat(this.value)" /></td>
+      <td><input type="number" step="0.001" value="${r.x50}" onchange="libMV[${i}].x50=parseFloat(this.value)" /></td>
+      <td><input type="number" step="1" value="${r.ground}" onchange="libMV[${i}].ground=parseFloat(this.value)" /></td>
+      <td><input type="number" step="1" value="${r.air}" onchange="libMV[${i}].air=parseFloat(this.value)" /></td>
+      <td>${r.d} mm</td>
+      <td class="text-col">${r.pipe}</td>
+    </tr>
+  `).join('');
+}
+
+function saveCableLibrary() {
+  localStorage.setItem('mep_lab_lv_cu', JSON.stringify(libLV));
+  localStorage.setItem('mep_lab_mv_cu', JSON.stringify(libMV));
+  calcLV();
+  calcMV();
+  alert('Đã lưu thư viện dữ liệu cáp vào bộ nhớ trình duyệt!');
+}
+
+function restoreDefaultLibrary() {
+  libLV = JSON.parse(JSON.stringify(DEFAULT_LV_CU));
+  libMV = JSON.parse(JSON.stringify(DEFAULT_MV_CU));
+  localStorage.removeItem('mep_lab_lv_cu');
+  localStorage.removeItem('mep_lab_mv_cu');
+  renderLibraryTables();
+  calcLV();
+  calcMV();
+}
+
+// ==================== PRESETS, RESET & EXPORT ====================
+function resetLV() {
+  document.getElementById('lv_phase').value = '3';
+  document.getElementById('lv_u').value = 380;
+  document.getElementById('lv_basis').value = 'elec';
+  document.getElementById('lv_p').value = 120;
+  document.getElementById('lv_pf').value = 0.85;
+  document.getElementById('lv_eta').value = 92;
+  document.getElementById('lv_thd3').value = 0;
+  document.getElementById('lv_mat').value = 'Cu';
+  document.getElementById('lv_ins').value = 'XLPE';
+  document.getElementById('lv_size').value = 120;
+  document.getElementById('lv_parallel').value = 1;
+  document.getElementById('lv_len').value = 120;
+  document.getElementById('lv_method').value = 'E';
+  document.getElementById('lv_temp').value = 40;
+  document.getElementById('lv_kg').value = 0.82;
+  document.getElementById('lv_ks').value = 1.00;
+  document.getElementById('lv_ko').value = 1.00;
+  document.getElementById('lv_du_lim').value = 3.0;
+  document.getElementById('lv_isc').value = 18;
+  document.getElementById('lv_t').value = 0.4;
+  calcLV();
+}
+
+function resetMV() {
+  document.getElementById('mv_u').value = 22;
+  document.getElementById('mv_s').value = 2000;
+  document.getElementById('mv_pf').value = 0.85;
+  document.getElementById('mv_len').value = 350;
+  document.getElementById('mv_mat').value = 'Cu';
+  document.getElementById('mv_size').value = 150;
+  document.getElementById('mv_method').value = 'ground';
+  document.getElementById('mv_kg').value = 0.85;
+  document.getElementById('mv_kd').value = 0.85;
+  document.getElementById('mv_du_lim').value = 5.0;
+  document.getElementById('mv_isc').value = 20;
+  document.getElementById('mv_t').value = 1.0;
+  calcMV();
+}
+
+function loadScenario(id) {
+  if (id === 1) {
+    resetMV();
+    document.getElementById('mv_size').value = 95;
+    calcMV();
+    document.querySelectorAll('.tab-btn')[1].click();
+  } else if (id === 2) {
+    resetLV();
+    document.getElementById('lv_p').value = 250;
+    document.getElementById('lv_pf').value = 0.90;
+    document.getElementById('lv_thd3').value = 42;
+    document.getElementById('lv_size').value = 240;
+    document.getElementById('lv_parallel').value = 1;
+    document.getElementById('lv_len').value = 60;
+    document.getElementById('lv_kg').value = 0.88;
+    calcLV();
+    document.querySelectorAll('.tab-btn')[0].click();
+  } else if (id === 3) {
+    resetLV();
+    document.getElementById('lv_p').value = 120;
+    document.getElementById('lv_len').value = 140;
+    document.getElementById('lv_size').value = 150;
+    calcLV();
+    document.querySelectorAll('.tab-btn')[0].click();
+  } else if (id === 4) {
+    resetLV();
+    document.getElementById('lv_basis').value = 'kva';
+    document.getElementById('lv_p').value = 250;
+    document.getElementById('lv_method').value = 'D1';
+    document.getElementById('lv_temp').value = 30;
+    document.getElementById('lv_kg').value = 0.85;
+    document.getElementById('lv_len').value = 180;
+    document.getElementById('lv_size').value = 240;
+    calcLV();
+    document.querySelectorAll('.tab-btn')[0].click();
+  }
+}
+
+function exportCase(mode) {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    standard: "TCVN 7447-5-52 / TCVN 5935-2 / QCVN 25 & 26:2025/BCT",
+    mode: mode.toUpperCase(),
+    working: document.getElementById(mode + '_working').innerText
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `cable-sizing-${mode}-${Date.now()}.json`;
+  a.click();
+}
+
+// Boot
+populateLVSizes();
+populateMVSizes();
+renderLibraryTables();
+calcLV();
+calcMV();
+</script>
+</body>
+</html>
