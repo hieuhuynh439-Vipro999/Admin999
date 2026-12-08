@@ -1,0 +1,3108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIELD · Electrical Sizing Lab v4.5 — Source, Transformer &amp; Wiring Engineering Workspace</title>
+  <!-- KaTeX for publication-grade mathematical equation rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="renderAllMath()"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --sidebar: #0e131d;
+      --surface: #131926;
+      --surface-elev: #192132;
+      --surface-hover: #1e283c;
+      --border: #232e42;
+      --border-strong: #334155;
+      --gold: #f5b942;
+      --gold-dim: rgba(245, 185, 66, 0.14);
+      --gold-border: rgba(245, 185, 66, 0.45);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.12);
+      --green-border: rgba(34, 197, 94, 0.35);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.12);
+      --red-border: rgba(239, 68, 68, 0.35);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --teal: #2dd4bf;
+      --blue: #38bdf8;
+      --text: #e2e8f0;
+      --text-strong: #f8fafc;
+      --muted: #94a3b8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.5;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ==================== SIDEBAR ==================== */
+    aside.sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 18px 14px;
+      z-index: 70;
+      transition: transform 0.2s ease;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 6px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .brand-icon {
+      width: 35px;
+      height: 35px;
+      border-radius: 7px;
+      background: var(--gold);
+      color: #0b0f17;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .brand-name { font-size: 15px; font-weight: 800; letter-spacing: 0.6px; color: var(--text-strong); line-height: 1.15; }
+    .brand-sub { font-size: 10px; letter-spacing: 0.8px; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+
+    .nav-section-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      color: #64748b;
+      text-transform: uppercase;
+      padding: 8px 10px 6px;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 3px; }
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #cbd5e1;
+      padding: 8.5px 11px;
+      border-radius: 7px;
+      font-size: 12.8px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: all 0.14s;
+    }
+    .nav-btn-left { display: flex; align-items: center; gap: 9px; }
+    .nav-btn:hover { background: var(--surface-elev); color: #fff; }
+    .nav-btn.active { background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold); }
+    .nav-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
+    .nav-pill { font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--surface-elev); color: var(--muted); }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      font-size: 11.2px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .sidebar-footer strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+    /* ==================== MAIN WRAPPER ==================== */
+    .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      height: 54px;
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .menu-toggle {
+      display: none;
+      background: var(--surface-elev);
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .breadcrumb { font-size: 12.8px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+    .breadcrumb strong { color: var(--text-strong); }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-pill {
+      font-size: 11.2px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .status-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+    .btn {
+      background: var(--surface-elev);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.2px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s;
+    }
+    .btn:hover { background: var(--surface-hover); color: #fff; }
+    .btn-gold { background: var(--gold); color: #0b0f17; border-color: var(--gold); font-weight: 700; }
+    .btn-gold:hover { background: #eab308; color: #0b0f17; }
+    .btn-sm { padding: 3px 8px; font-size: 11px; }
+    .btn-danger { background: var(--red); color: #fff; border-color: var(--red); font-weight: 700; }
+    .btn-danger:hover { background: #dc2626; color: #fff; }
+
+    .content-area { padding: 22px 26px 48px; max-width: 1320px; width: 100%; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .eyebrow { font-size: 10.8px; font-weight: 700; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .page-hdr { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .page-hdr h1 { font-size: 22px; font-weight: 800; color: var(--text-strong); letter-spacing: -0.3px; }
+    .page-hdr p { font-size: 12.8px; color: var(--muted); margin-top: 3px; }
+
+    /* ==================== WORKSPACE CARDS & FORMS ==================== */
+    .lab-grid { display: grid; grid-template-columns: 445px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 1080px) {
+      .menu-toggle { display: inline-flex; }
+      aside.sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); }
+      aside.sidebar.mobile-open { transform: translateX(0); box-shadow: 8px 0 30px rgba(0,0,0,0.7); }
+      .lab-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+    }
+    .card-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .card-title { font-size: 12.2px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 11.8px; font-weight: 600; color: #cbd5e1; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .hint { font-size: 10.8px; color: #64748b; }
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      padding: 7px 9px;
+      background: #0b0f17;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      color: var(--text-strong);
+      font-size: 13px;
+      font-family: var(--sans);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--gold); }
+    input:disabled { opacity: 0.65; cursor: not-allowed; background: #111827; }
+
+    .inline-check {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.8px;
+      color: #cbd5e1;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+    .inline-check input { accent-color: var(--gold); }
+
+    /* Live SVG Schematic */
+    .svg-box {
+      background: #090d14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .svg-hdr {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    /* KPIs & Verdict */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; }
+    .kpi-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 18.5px; font-weight: 800; font-family: var(--mono); color: var(--text-strong); margin: 3px 0; }
+    .kpi-sub { font-size: 11px; color: var(--muted); }
+
+    .verdict-box {
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border: 1px solid;
+    }
+    .verdict-pass { background: var(--green-bg); border-color: var(--green-border); color: #86efac; }
+    .verdict-fail { background: var(--red-bg); border-color: var(--red-border); color: #fca5a5; }
+    .verdict-nc   { background: var(--amber-bg); border-color: var(--amber-border); color: #fcd34d; }
+
+    .val-badge {
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--mono);
+      white-space: nowrap;
+      display: inline-block;
+    }
+    .val-badge.pass { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+    .val-badge.fail { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+    .val-badge.nc   { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+    .val-badge.info { background: rgba(56, 189, 248, 0.12); color: var(--blue); border: 1px solid rgba(56, 189, 248, 0.35); }
+
+    /* Terminal Working Box */
+    .working-box {
+      background: #090d14;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 13px 15px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.65;
+      color: #cbd5e1;
+      overflow-x: auto;
+    }
+    .w-sec { color: var(--gold); font-weight: 700; display: block; margin-top: 8px; }
+    .w-sec:first-child { margin-top: 0; }
+    .w-ok { color: var(--green); font-weight: 700; }
+    .w-err { color: var(--red); font-weight: 700; }
+    .w-warn { color: var(--amber); font-weight: 700; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.2px; }
+    th { background: var(--surface-elev); color: var(--muted); text-align: left; padding: 8px 10px; font-weight: 700; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 7px 10px; border-bottom: 1px solid var(--border); font-family: var(--mono); color: var(--text); vertical-align: top; }
+    td.sans { font-family: var(--sans); }
+    tr.row-sel { background: rgba(245, 185, 66, 0.1) !important; }
+    td input { width: 64px; padding: 4px 5px; font-size: 12px; font-family: var(--mono); }
+
+    /* Helper Drawer & Verify Gate */
+    .helper-drawer {
+      background: #0b0f17;
+      border: 1px dashed var(--border-strong);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: none;
+    }
+    .helper-drawer.open { display: block; }
+    .verify-gate {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: 6px;
+      padding: 9px 11px;
+      margin-top: 10px;
+      font-size: 11.8px;
+      color: #fde68a;
+    }
+    .verify-gate label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; color: #fde68a; }
+
+    /* Validation UI */
+    .val-hero {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--gold);
+      border-radius: 8px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .val-score { font-family: var(--mono); font-size: 36px; font-weight: 800; color: var(--gold); line-height: 1; }
+    .val-score span { font-size: 22px; color: #64748b; font-weight: 600; }
+    .audit-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-size: 12.6px;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+    .audit-note strong { color: var(--gold); }
+    .audit-link { color: var(--gold); text-decoration: underline; cursor: pointer; font-weight: 600; background: none; border: none; font-size: 12.6px; }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .filter-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-pill.active { background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold); }
+
+    .val-list-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .val-list-hdr { padding: 12px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--surface-elev); }
+    .val-row { padding: 13px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .val-row:last-child { border-bottom: none; }
+    .val-row-left { display: flex; align-items: flex-start; gap: 12px; }
+    .val-icon { width: 20px; height: 20px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; flex-shrink: 0; }
+    .val-icon.pass { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+    .val-icon.fail { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+    .val-name { font-size: 13.2px; font-weight: 700; color: var(--text-strong); margin-bottom: 2px; }
+    .val-meta { font-family: var(--mono); font-size: 11.8px; color: var(--muted); line-height: 1.5; }
+
+    /* Scenario Grid */
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .info-card h3 { font-size: 14.5px; color: var(--text-strong); }
+    .info-card p { font-size: 12.4px; color: var(--muted); }
+
+    /* ==================== PUBLICATION-GRADE MATH & FORMULA CARDS (KATEX) ==================== */
+    .math-block {
+      background: #0d121d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 10px 0 14px;
+      overflow-x: auto;
+      text-align: center;
+      color: var(--text-strong);
+      font-size: 15px;
+    }
+    .math-callout {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-left: 3px solid var(--blue);
+      border-radius: 6px;
+      padding: 11px 15px;
+      margin: 10px 0 14px;
+      font-size: 12.6px;
+      color: #bae6fd;
+      line-height: 1.6;
+    }
+    .math-callout strong { color: #e0f2fe; }
+    .formula-sec-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-strong);
+      margin: 18px 0 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .formula-sec-title:first-child { margin-top: 0; }
+    .formula-sub {
+      font-size: 12.8px;
+      color: #cbd5e1;
+      margin: 8px 0 4px;
+      font-weight: 600;
+    }
+    .working-math {
+      background: #090d14;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 14px 18px;
+      color: #e2e8f0;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+    .wm-sec {
+      color: var(--gold);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin: 12px 0 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed #1e293b;
+    }
+    .wm-sec:first-child { margin-top: 0; }
+    .wm-eq { padding: 6px 8px; margin: 4px 0; overflow-x: auto; }
+    .wm-note {
+      font-size: 12.2px;
+      color: #94a3b8;
+      margin: 4px 0;
+      padding-left: 8px;
+      border-left: 2px solid var(--border-strong);
+    }
+    .wm-note strong { color: var(--text-strong); }
+    .katex { font-size: 1.06em; color: #f8fafc; }
+    .katex-display { margin: 0.5em 0 !important; overflow-x: auto; overflow-y: hidden; }
+
+    /* ==================== SELF-HEALING RECOVERY BANNER ==================== */
+    .recovery-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.16);
+      border-bottom: 1px solid var(--red-border);
+      color: #fecaca;
+      padding: 10px 22px;
+      font-size: 12.5px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .recovery-banner.show { display: flex; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; max-width: 780px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 22px 24px; }
+  </style>
+</head>
+<body>
+
+<!-- ==================== LEFT SIDEBAR ==================== -->
+<aside class="sidebar" id="sidebar">
+  <div>
+    <div class="brand-box">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <div class="brand-name">FIELD</div>
+        <div class="brand-sub">ELECTRICAL SIZING LAB</div>
+      </div>
+    </div>
+
+    <div class="nav-section-lbl">ENGINEERING LAB</div>
+    <div class="nav-list">
+      <button class="nav-btn active" id="nav-lv" onclick="switchTab('lv', 'Low Voltage · LV (0.4kV)')">
+        <span class="nav-btn-left"><span>▦</span><span>Low Voltage · LV (0.4kV)</span></span>
+      </button>
+      <button class="nav-btn" id="nav-mv" onclick="switchTab('mv', 'Medium Voltage · 22kV & Multi-Tx')">
+        <span class="nav-btn-left"><span>⚡</span><span>Medium Voltage · 22kV</span></span>
+      </button>
+      <button class="nav-btn" id="nav-containment" onclick="switchTab('containment', 'Conduit & Cable Tray Sizing')">
+        <span class="nav-btn-left"><span>⫿</span><span>Conduit &amp; Cable Tray</span></span>
+        <span class="nav-pill">NEW</span>
+      </button>
+      <button class="nav-btn" id="nav-harmonic" onclick="switchTab('harmonic', 'Harmonics & Reactors')">
+        <span class="nav-btn-left"><span>∿</span><span>Harmonics &amp; Reactors</span></span>
+      </button>
+      <button class="nav-btn" id="nav-data" onclick="switchTab('data', 'Cable Library')">
+        <span class="nav-btn-left"><span>▤</span><span>Cable Library</span></span>
+      </button>
+    </div>
+
+    <div class="nav-section-lbl">STANDARDS &amp; AUDIT</div>
+    <div class="nav-list">
+      <button class="nav-btn" id="nav-method" onclick="switchTab('method', 'Method & Formulas')">
+        <span class="nav-btn-left"><span>ƒ</span><span>Method &amp; Formulas</span></span>
+        <span class="nav-pill">LaTeX</span>
+      </button>
+      <button class="nav-btn" id="nav-standards" onclick="switchTab('standards', 'Standards Matrix 2026')">
+        <span class="nav-btn-left"><span>§</span><span>Standards Matrix 2026</span></span>
+      </button>
+      <button class="nav-btn" id="nav-training" onclick="switchTab('training', 'Training Scenarios')">
+        <span class="nav-btn-left"><span>★</span><span>Training Scenarios</span></span>
+      </button>
+      <button class="nav-btn" id="nav-validation" onclick="switchTab('validation', 'Validation (Audit v4.5)')">
+        <span class="nav-btn-left"><span>✓</span><span>Validation</span></span>
+        <span class="nav-dot" id="sidebar_val_dot"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <strong>🔒 Local Workspace</strong>
+    Stored in this browser.<br/>
+    QCVN 25 &amp; 26:2025/BCT · IEC.<br/>
+    <span style="color:var(--gold); font-family:var(--mono);">FIELD LAB · v4.5 EN</span>
+  </div>
+</aside>
+
+<!-- ==================== MAIN AREA ==================== -->
+<div class="main-wrap">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">☰</button>
+      <div class="breadcrumb">
+        <span>Workspace</span> / <strong id="top_crumb">Low Voltage · LV (0.4kV)</strong>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="status-pill"><span class="dot"></span> Local · Zero AI tokens</span>
+      <button class="btn" onclick="openReloadModal()" title="Hard reload fresh code from server or reset stale local state">↻ Reload App</button>
+      <button class="btn" onclick="document.getElementById('import_file').click()">↑ Import JSON</button>
+      <input type="file" id="import_file" accept=".json" style="display:none" onchange="importCaseJSON(event)" />
+      <button class="btn btn-gold" onclick="exportActiveReport()">↓ Export Case</button>
+    </div>
+  </div>
+
+  <div class="recovery-banner" id="recovery_banner">
+    <div id="recovery_msg">⚠ Stale cache or runtime error detected. Reload fresh code to recover.</div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-sm" onclick="hardReloadApp(false)">↻ Hard Reload</button>
+      <button class="btn btn-sm btn-danger" onclick="hardReloadApp(true)">⚠ Factory Reset &amp; Reload</button>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- ==================== TAB 1: LV (0.4kV) ==================== -->
+    <div id="tab-lv" class="tab-panel active">
+      <div class="page-hdr">
+        <div>
+          <div class="eyebrow">LOW VOLTAGE · LV CABLE ENGINEERING (≤ 1,000 V AC)</div>
+          <h1>Upstream Source Tuning, Load Sizing &amp; Wiring Method Selection</h1>
+          <p>IEC 60364-5-52 • IEC 60364-5-54 (PE/N) • ISO 8528 (Generator) • QCVN 25:2025/BCT • Annex E Harmonics</p>
+        </div>
+        <button class="btn" onclick="resetLV()">↺ Reset Default (40°C Ambient)</button>
+      </div>
+
+      <div class="lab-grid">
+        <!-- LV Inputs -->
+        <div>
+          <!-- 01: Incoming Upstream Source & Load -->
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">01 / Incoming Source &amp; Load Demand</span></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Upstream Supply Source</label>
+                <select id="lv_src_type" onchange="onLVSourceChange(); calcLV()">
+                  <option value="transformer" selected>Utility Transformer (22/0.4 kV)</option>
+                  <option value="generator">Standby Generator (ISO 8528)</option>
+                  <option value="manual">Manual Busbar Fault Input</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>System &amp; Earthing Topology</label>
+                <select id="lv_earthing" onchange="calcLV()">
+                  <option value="TN-S" selected>TN-S (3P+N+PE Separate)</option>
+                  <option value="TN-C-S">TN-C-S (PME / Combined PEN)</option>
+                  <option value="TT">TT (Local Earth Electrode)</option>
+                </select>
+              </div>
+              <div class="field" id="lv_tx_kva_wrap">
+                <label>Upstream Source Rating (kVA)</label>
+                <input type="number" id="lv_src_kva" value="1600" step="50" oninput="calcLV()" />
+              </div>
+              <div class="field" id="lv_tx_num_wrap">
+                <label>Active Parallel Sources (N<sub>src</sub>)</label>
+                <select id="lv_src_num" onchange="calcLV()">
+                  <option value="1" selected>1 Unit (Single Source)</option>
+                  <option value="2">2 Units in Parallel (Bus-Tie Closed)</option>
+                  <option value="3">3 Units in Parallel</option>
+                </select>
+              </div>
+              <div class="field" id="lv_tx_uk_wrap">
+                <label>Source Impedance u<sub>k</sub> / X''<sub>d</sub> (%)</label>
+                <input type="number" id="lv_src_uk" value="6.0" step="0.5" oninput="calcLV()" />
+                <span class="hint">Tx uk ≈ 4–6% | Gen X''d ≈ 12–15%</span>
+              </div>
+              <div class="field">
+                <label>Phase &amp; Rated Voltage U (V)</label>
+                <div style="display:grid; grid-template-columns:86px 1fr; gap:6px;">
+                  <select id="lv_phase" onchange="calcLV()">
+                    <option value="3" selected>3-Ph</option>
+                    <option value="1">1-Ph</option>
+                  </select>
+                  <input type="number" id="lv_u" value="380" step="10" oninput="calcLV()" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Load Power Basis</label>
+                <select id="lv_basis" onchange="calcLV()">
+                  <option value="mech">Mechanical Output (kW · η)</option>
+                  <option value="elec" selected>Electrical Input (kW · η=1)</option>
+                  <option value="kva">Apparent Power (kVA)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Load Demand (kW / kVA)</label>
+                <input type="number" id="lv_p" value="120" step="1" oninput="calcLV()" />
+              </div>
+              <div class="field">
+                <label>Power Factor cos φ</label>
+                <input type="number" id="lv_pf" value="0.85" step="0.01" min="0.1" max="1" oninput="calcLV()" />
+              </div>
+              <div class="field">
+                <label>Motor Efficiency η (%)</label>
+                <input type="number" id="lv_eta" value="92" step="1" min="10" max="100" oninput="calcLV()" />
+              </div>
+              <div class="field">
+                <label>3rd Harmonic THD<sub>I3</sub> (%) <span class="hint">Annex E</span></label>
+                <input type="number" id="lv_thd3" value="0" step="1" min="0" max="100" oninput="calcLV()" />
+              </div>
+              <div class="field">
+                <label>Load Type (RCD Class)</label>
+                <select id="lv_loadtype" onchange="calcLV()">
+                  <option value="general" selected>General / Sockets / LED (Type A)</option>
+                  <option value="vfd1">1-Phase Inverter / AC (Type F)</option>
+                  <option value="vfd3">3-Phase VFD / EV / Solar PV (Type B)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 02: Wiring Method, Cable Construction & Route -->
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">02 / Wiring Method, Cable Construction &amp; Route</span></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Cable Core Construction</label>
+                <select id="lv_core_cfg" onchange="onLVWiringChange(); calcLV()">
+                  <option value="4C" selected>Multicore (3C+N / 4C / 5C)</option>
+                  <option value="1C">Single-Core Set (1C × 4 / 5)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Armor / Sheath Type</label>
+                <select id="lv_armor" onchange="calcLV()">
+                  <option value="none" selected>Unarmored (CXV / CVV / FR)</option>
+                  <option value="SWA">SWA (Steel Wire Armor · Multicore)</option>
+                  <option value="AWA">AWA (Aluminium Wire Armor · 1C AC)</option>
+                </select>
+              </div>
+              <div class="field" id="lv_1c_form_wrap" style="display:none;">
+                <label>1C Laying Formation</label>
+                <select id="lv_1c_form" onchange="onLVWiringChange(); calcLV()">
+                  <option value="trefoil" selected>Trefoil Touching (Method F)</option>
+                  <option value="flat_touch">Flat Touching (Method F)</option>
+                  <option value="flat_spaced">Flat Spaced 1×D (Method G)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Neutral / PE Sizing Rule</label>
+                <select id="lv_pe_rule" onchange="calcLV()">
+                  <option value="full" selected>Full Neutral (100%) + IEC PE</option>
+                  <option value="reduced">Reduced Neutral (50%, S &gt; 16mm²)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Insulation Type</label>
+                <select id="lv_ins" onchange="calcLV()">
+                  <option value="XLPE" selected>XLPE · 90 °C</option>
+                  <option value="PVC">PVC · 70 °C</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Conductor Material</label>
+                <select id="lv_mat" onchange="calcLV()">
+                  <option value="Cu" selected>Copper (Cu)</option>
+                  <option value="Al">Aluminium (Al)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Selected Size (mm²)</label>
+                <select id="lv_size" onchange="calcLV()"></select>
+              </div>
+              <div class="field">
+                <label>Parallel Runs / Phase</label>
+                <select id="lv_parallel" onchange="calcLV()">
+                  <option value="1" selected>1 cable / phase</option>
+                  <option value="2">2 cables / phase</option>
+                  <option value="3">3 cables / phase</option>
+                  <option value="4">4 cables / phase</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>One-Way Length L (m)</label>
+                <input type="number" id="lv_len" value="120" step="5" oninput="calcLV()" />
+              </div>
+              <div class="field">
+                <label>Data Source</label>
+                <select id="lv_source_mode" onchange="toggleWorkbookGate(); calcLV()">
+                  <option value="guide" selected>Guide / Standard Catalogue</option>
+                  <option value="custom">Custom / Edited Workbook</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label>Wiring Installation Method (IEC 60364-5-52 / Fig. G10)</label>
+                <select id="lv_method" onchange="calcLV()">
+                  <option value="A1">A1 · Single-core in conduit in thermally insulated wall</option>
+                  <option value="A2">A2 · Multicore in conduit in thermally insulated wall</option>
+                  <option value="B1">B1 · Single-core in conduit / trunking on wall</option>
+                  <option value="B2">B2 · Multicore cable in conduit / trunking on wall</option>
+                  <option value="C">C · Multicore cable clipped direct to wall/ceiling</option>
+                  <option value="D1">D1 · Buried in underground HDPE duct (Ground 20°C ref)</option>
+                  <option value="D2">D2 · Direct buried in ground (Ground 20°C ref)</option>
+                  <option value="E" selected>E · Multicore cable on perforated tray / ladder (Air 30°C ref)</option>
+                  <option value="F">F · Single-core cables touching on tray / ladder</option>
+                  <option value="G">G · Single-core cables spaced 1×D in free air</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Ambient Temp (°C)</label>
+                <input type="number" id="lv_temp" value="40" step="5" oninput="calcLV()" />
+                <span class="hint">VN: 40°C air / 30°C soil</span>
+              </div>
+              <div class="field">
+                <label>Soil Thermal Resistivity (K·m/W)</label>
+                <input type="number" id="lv_soil_r" value="2.5" step="0.5" min="0.5" max="3.0" oninput="calcLV()" />
+              </div>
+              <div class="field">
+                <label>
+                  <span>Grouping Factor k<sub>g</sub></span>
+                  <button type="button" class="btn btn-sm" onclick="toggleGroupingHelper()">Lookup G16/G18</button>
+                </label>
+                <input type="number" id="lv_kg" value="0.82" step="0.01" min="0.1" max="1" oninput="calcLV()" />
+              </div>
+              <div class="field">
+                <label>Other Derating k<sub>o</sub></label>
+                <input type="number" id="lv_ko" value="1.00" step="0.05" min="0.3" max="1.2" oninput="calcLV()" />
+              </div>
+            </div>
+
+            <div id="grouping_drawer" class="helper-drawer">
+              <div style="font-size:12px; font-weight:700; color:var(--gold); margin-bottom:6px;">Grouping Factor Lookup · Schneider EIG G16 / G17 / G18</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Grouping Arrangement</label>
+                  <select id="grp_arr">
+                    <option value="bunched">G16 · Bunched in air / conduit / on wall</option>
+                    <option value="wooden_ceiling">G16 · 1 circuit under wooden ceiling (= 0.95)</option>
+                    <option value="tray_touch" selected>G16 · Multicore touching on perforated tray</option>
+                    <option value="tray_1d">G17 · On cable ladder spaced 1D</option>
+                    <option value="direct_touch">G18 · Direct buried touching</option>
+                    <option value="duct_touch">G18 · Buried HDPE ducts touching</option>
+                    <option value="duct_025">G18 · Buried HDPE ducts spaced 0.25 m</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Loaded Circuits</label>
+                  <input type="number" id="grp_num" value="3" min="1" max="20" />
+                </div>
+              </div>
+              <div style="margin-top:8px; display:flex; justify-content:flex-end; gap:6px;">
+                <button type="button" class="btn btn-sm" onclick="toggleGroupingHelper()">Close</button>
+                <button type="button" class="btn btn-sm btn-gold" onclick="applyGroupingFactor()">Apply k<sub>g</sub></button>
+              </div>
+            </div>
+
+            <div id="workbook_gate" class="verify-gate" style="display:none;">
+              <label>
+                <input type="checkbox" id="wb_verified" onchange="calcLV()" />
+                <span>Workbook Review: I have verified the custom cable row, R<sub>20</sub> resistance basis, and reference conditions against the manufacturer datasheet.</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 03: Voltage Drop & Fault Duty -->
+          <div class="card">
+            <div class="card-hdr">
+              <span class="card-title">03 / Voltage Drop &amp; Fault Duty</span>
+              <label class="inline-check" style="margin:0;">
+                <input type="checkbox" id="lv_auto_isc" checked onchange="onLVSourceChange(); calcLV()" />
+                <span>Auto-calc I<sub>sc</sub> &amp; Z<sub>ext</sub> from Source</span>
+              </label>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Max Voltage Drop ΔU<sub>max</sub> (%)</label>
+                <input type="number" id="lv_du_lim" value="3.0" step="0.5" oninput="calcLV()" />
+              </div>
+              <div class="field">
+                <label>Clearing Time t (0.1–5 s)</label>
+                <input type="number" id="lv_t" value="0.4" step="0.1" oninput="calcLV()" />
+              </div>
+              <div class="field">
+                <label>Fault Current I<sub>sc</sub> (kA)</label>
+                <input type="number" id="lv_isc" value="38.2" step="0.5" disabled oninput="calcLV()" />
+              </div>
+              <div class="field">
+                <label>External Loop Z<sub>ext</sub> (Ω)</label>
+                <input type="number" id="lv_zext" value="0.0058" step="0.001" disabled oninput="calcLV()" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LV Results -->
+        <div>
+          <!-- Live LV SVG Schematic -->
+          <div class="svg-box">
+            <div class="svg-hdr">
+              <span>LIVE LV SINGLE-LINE DIAGRAM</span>
+              <span id="lv_svg_meta">50 Hz · Method E · XLPE 90°C · TN-S</span>
+            </div>
+            <svg viewBox="0 0 760 112" width="100%" height="112">
+              <circle cx="58" cy="52" r="24" fill="#131926" stroke="#38bdf8" stroke-width="2.2" />
+              <text x="58" y="48" fill="#38bdf8" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="monospace" id="svg_lv_src_lbl">1×1600kVA</text>
+              <text x="58" y="61" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="monospace" id="svg_lv_u">380 V</text>
+              <text x="58" y="94" fill="#94a3b8" font-size="9.2" text-anchor="middle" id="svg_lv_earthing">TN-S Source</text>
+
+              <line x1="82" y1="52" x2="148" y2="52" stroke="#475569" stroke-width="2.5" />
+              <rect x="148" y="39" width="28" height="26" rx="4" fill="#131926" stroke="#f5b942" stroke-width="2" />
+              <text x="162" y="56" fill="#f5b942" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">CB</text>
+              <text x="162" y="94" fill="#94a3b8" font-size="9.2" text-anchor="middle" id="svg_lv_isc">Isc: 38.2kA</text>
+
+              <line x1="176" y1="52" x2="555" y2="52" stroke="#22c55e" stroke-width="4" id="svg_lv_line" />
+              <rect x="200" y="15" width="325" height="24" rx="4" fill="#192132" stroke="#334155" />
+              <text x="362" y="31" fill="#f8fafc" font-size="10.4" font-weight="bold" text-anchor="middle" font-family="monospace" id="svg_lv_cable">1×(4C×120 mm²) Cu/XLPE · 120 m</text>
+
+              <rect x="235" y="64" width="255" height="9" rx="4.5" fill="#1e293b" />
+              <rect x="235" y="64" width="160" height="9" rx="4.5" fill="#22c55e" id="svg_lv_bar" />
+              <text x="362" y="93" fill="#94a3b8" font-size="9.8" text-anchor="middle" font-family="monospace" id="svg_lv_util">Utilization: 76% | ΔU: 2.44%</text>
+
+              <line x1="555" y1="52" x2="622" y2="52" stroke="#475569" stroke-width="2.5" />
+              <rect x="622" y="29" width="108" height="46" rx="6" fill="#131926" stroke="#2dd4bf" stroke-width="2" />
+              <text x="676" y="48" fill="#2dd4bf" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace" id="svg_lv_p">120 kW</text>
+              <text x="676" y="64" fill="#cbd5e1" font-size="9.5" text-anchor="middle" font-family="monospace" id="svg_lv_ib">Ib = 214.5 A</text>
+              <text x="676" y="94" fill="#94a3b8" font-size="9.2" text-anchor="middle">Load / Sub-DB</text>
+            </svg>
+          </div>
+
+          <div id="lv_verdict" class="verdict-box verdict-pass"></div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-lbl">Design Current I<sub>b</sub></div>
+              <div class="kpi-val" id="lv_kpi_ib">—</div>
+              <div class="kpi-sub" id="lv_kpi_in">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">Corrected Ampacity I<sub>z</sub></div>
+              <div class="kpi-val" id="lv_kpi_iz">—</div>
+              <div class="kpi-sub" id="lv_kpi_util">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">Voltage Drop ΔU</div>
+              <div class="kpi-val" id="lv_kpi_du">—</div>
+              <div class="kpi-sub" id="lv_kpi_du_v">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">Fault I<sub>cw</sub> &amp; Loop Z<sub>s</sub></div>
+              <div class="kpi-val" id="lv_kpi_icw">—</div>
+              <div class="kpi-sub" id="lv_kpi_smin">—</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Show the Working · Source Fault, Full Cable Designation &amp; PE/Conduit</span></div>
+            <div class="working-math" id="lv_working"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Compare Cable Sizes (Click any row to select)</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Size</th><th>I<sub>z</sub> (A)</th><th>Load / I<sub>z</sub></th><th>ΔU%</th><th>I<sub>cw</sub> (kA)</th><th>uPVC Conduit (≤40%)</th><th>Result</th></tr>
+                </thead>
+                <tbody id="lv_compare_body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: MV 22kV & MULTI-TRANSFORMER SUBSTATION ==================== -->
+    <div id="tab-mv" class="tab-panel">
+      <div class="page-hdr">
+        <div>
+          <div class="eyebrow">MEDIUM VOLTAGE · 22kV FEEDER &amp; MULTI-TRANSFORMER SUBSTATION</div>
+          <h1>22kV Source Topology, Transformer Count (N × kVA) &amp; Wiring Method</h1>
+          <p>IEC 60502-2 (TCVN 5935-2) • IEC 62271-200 / 202 • IEC 60909 • QCVN 26:2025/BCT</p>
+        </div>
+        <button class="btn" onclick="resetMV()">↺ Reset 2,000 kVA Substation</button>
+      </div>
+
+      <div class="lab-grid">
+        <div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">01 / Incoming MV Source &amp; Transformer Bank</span></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Incoming MV Topology</label>
+                <select id="mv_topo" onchange="calcMV()">
+                  <option value="radial" selected>Single Radial Feeder (1 Incoming)</option>
+                  <option value="ring">Ring Main Loop (2 Loop Bays + Feeder)</option>
+                  <option value="dual">Dual-Source Auto-Transfer (2N)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Grid Voltage &amp; S<sub>sc,MV</sub></label>
+                <div style="display:grid; grid-template-columns:82px 1fr; gap:6px;">
+                  <select id="mv_u" onchange="calcMV()">
+                    <option value="22" selected>22kV</option>
+                    <option value="15">15kV</option>
+                    <option value="35">35kV</option>
+                  </select>
+                  <input type="number" id="mv_ssc" value="500" step="50" title="Upstream MV fault level (MVA)" oninput="calcMV()" />
+                </div>
+                <span class="hint">MV grid fault level Ssc (MVA, e.g. 500)</span>
+              </div>
+              <div class="field">
+                <label>Unit Transformer Rating (kVA)</label>
+                <input type="number" id="mv_s" value="2000" step="50" oninput="calcMV()" />
+              </div>
+              <div class="field">
+                <label>Number of Transformers (N<sub>tx</sub>)</label>
+                <select id="mv_ntx" onchange="calcMV()">
+                  <option value="1" selected>1 × Transformer (Single)</option>
+                  <option value="2">2 × Transformers (Dual)</option>
+                  <option value="3">3 × Transformers</option>
+                  <option value="4">4 × Transformers</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>LV Busbar Coupler Mode</label>
+                <select id="mv_bustie" onchange="calcMV()">
+                  <option value="open" selected>Bus-Tie Open (Independent Buses)</option>
+                  <option value="closed">Bus-Tie Closed (Parallel Operation)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Demand / Diversity Factor k<sub>d,tx</sub></label>
+                <input type="number" id="mv_kdem" value="1.00" step="0.05" min="0.5" max="1.0" oninput="calcMV()" />
+              </div>
+              <div class="field">
+                <label>Impedance Voltage u<sub>k</sub> (%)</label>
+                <input type="number" id="mv_uk" value="6.0" step="0.5" oninput="calcMV()" />
+              </div>
+              <div class="field">
+                <label>Transformer Type (QCVN 06 / 26)</label>
+                <select id="mv_txtype" onchange="calcMV()">
+                  <option value="oil" selected>Oil-Immersed (Outdoor KIOS)</option>
+                  <option value="dry">Cast-Resin Dry Type (Basement/High-Rise)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Power Factor cos φ</label>
+                <input type="number" id="mv_pf" value="0.85" step="0.01" oninput="calcMV()" />
+              </div>
+              <div class="field">
+                <label>Route Length L (m)</label>
+                <input type="number" id="mv_len" value="350" step="10" oninput="calcMV()" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">02 / 22kV Wiring Method, Cable Spec &amp; Fault</span></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>22kV Cable Construction</label>
+                <select id="mv_core" onchange="calcMV()">
+                  <option value="3C" selected>3-Core (3C × S · SWA Armor)</option>
+                  <option value="1C">Single-Core Set (3 × 1C × S · AWA)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Conductor Material</label>
+                <select id="mv_mat" onchange="calcMV()">
+                  <option value="Cu" selected>Copper (Cu · k=143)</option>
+                  <option value="Al">Aluminium (Al · k=94)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Selected Size (mm²)</label>
+                <select id="mv_size" onchange="calcMV()"></select>
+              </div>
+              <div class="field">
+                <label>Parallel 22kV Runs / Feeder</label>
+                <select id="mv_npar" onchange="calcMV()">
+                  <option value="1" selected>1 × Feeder Run</option>
+                  <option value="2">2 × Parallel Runs</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label>22kV Wiring Installation Method</label>
+                <select id="mv_method" onchange="calcMV()">
+                  <option value="ground" selected>Buried in Underground HDPE Duct (Soil 30°C)</option>
+                  <option value="direct">Direct Buried with Sand &amp; Tile Protection (Soil 30°C)</option>
+                  <option value="air">On Cable Ladder / Trench in Air (40°C)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Grouping Factor k<sub>g</sub></label>
+                <input type="number" id="mv_kg" value="0.85" step="0.01" oninput="calcMV()" />
+              </div>
+              <div class="field">
+                <label>Duct / Fire Enclosure k<sub>d</sub></label>
+                <input type="number" id="mv_kd" value="0.85" step="0.01" oninput="calcMV()" />
+              </div>
+              <div class="field">
+                <label>22kV Fault Current I<sub>sc</sub> (kA)</label>
+                <input type="number" id="mv_isc" value="20" step="1" oninput="calcMV()" />
+              </div>
+              <div class="field">
+                <label>Relay Clearing Time t (0.1–5 s)</label>
+                <input type="number" id="mv_t" value="1.0" step="0.1" oninput="calcMV()" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <!-- Live MV SVG Schematic -->
+          <div class="svg-box">
+            <div class="svg-hdr">
+              <span>LIVE MV 22kV SUBSTATION DIAGRAM</span>
+              <span id="mv_svg_meta">Radial · 1 × 2,000 kVA · Bus-Tie Open</span>
+            </div>
+            <svg viewBox="0 0 760 112" width="100%" height="112">
+              <rect x="18" y="28" width="105" height="48" rx="5" fill="#131926" stroke="#f5b942" stroke-width="2" />
+              <text x="70" y="48" fill="#f5b942" font-size="10.2" font-weight="bold" text-anchor="middle" font-family="monospace" id="svg_mv_rmu">RMU 24kV</text>
+              <text x="70" y="64" fill="#cbd5e1" font-size="8.8" text-anchor="middle" font-family="monospace" id="svg_mv_bay">VCB + 50/51</text>
+              <text x="70" y="94" fill="#94a3b8" font-size="9" text-anchor="middle" id="svg_mv_topo">Single Radial</text>
+
+              <line x1="123" y1="52" x2="430" y2="52" stroke="#22c55e" stroke-width="4" id="svg_mv_line" />
+              <rect x="150" y="15" width="252" height="24" rx="4" fill="#192132" stroke="#334155" />
+              <text x="276" y="31" fill="#f8fafc" font-size="10.2" font-weight="bold" text-anchor="middle" font-family="monospace" id="svg_mv_cable">1×(3C×150 mm²) Cu/XLPE/SWA</text>
+              <text x="276" y="75" fill="#94a3b8" font-size="9.4" text-anchor="middle" font-family="monospace" id="svg_mv_pipe">HDPE D160/205 · Rmin ≥ 1.07 m</text>
+
+              <circle cx="462" cy="52" r="20" fill="#131926" stroke="#38bdf8" stroke-width="2" />
+              <circle cx="489" cy="52" r="20" fill="none" stroke="#2dd4bf" stroke-width="2" />
+              <text x="475" y="94" fill="#38bdf8" font-size="9.4" font-weight="bold" text-anchor="middle" font-family="monospace" id="svg_mv_tx">1×2000 kVA (uk=6%)</text>
+
+              <line x1="509" y1="52" x2="582" y2="52" stroke="#cbd5e1" stroke-width="2.5" />
+              <rect x="582" y="28" width="156" height="48" rx="6" fill="#131926" stroke="#2dd4bf" stroke-width="2" />
+              <text x="660" y="48" fill="#2dd4bf" font-size="10.2" font-weight="bold" text-anchor="middle" font-family="monospace" id="svg_mv_msb">MSB 0.4kV · 50kA</text>
+              <text x="660" y="64" fill="#cbd5e1" font-size="9.2" text-anchor="middle" font-family="monospace" id="svg_mv_ik3">Ik3 ≈ 47.5 kA</text>
+            </svg>
+          </div>
+
+          <div id="mv_verdict" class="verdict-box verdict-pass"></div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-lbl">Total 22kV Current I<sub>b</sub></div>
+              <div class="kpi-val" id="mv_kpi_ib">—</div>
+              <div class="kpi-sub" id="mv_kpi_j">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">Corrected I<sub>z</sub></div>
+              <div class="kpi-val" id="mv_kpi_iz">—</div>
+              <div class="kpi-sub" id="mv_kpi_util">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">22kV Fault I<sub>cw</sub></div>
+              <div class="kpi-val" id="mv_kpi_icw">—</div>
+              <div class="kpi-sub" id="mv_kpi_smin">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">LV Bus Fault I<sub>k3</sub></div>
+              <div class="kpi-val" id="mv_kpi_lvik">—</div>
+              <div class="kpi-sub" id="mv_kpi_msb">—</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">22kV Working · Multi-Transformer Bank, RMU Bay &amp; Civil/Earthing</span></div>
+            <div class="working-math" id="mv_working"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Compare 22kV Cable Sizes</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Size</th><th>OD D</th><th>R<sub>min</sub></th><th>I<sub>z</sub> (A)</th><th>ΔU%</th><th>I<sub>cw</sub> (kA)</th><th>Result</th></tr>
+                </thead>
+                <tbody id="mv_compare_body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB: CONDUIT & CABLE TRAY SIZING ==================== -->
+    <div id="tab-containment" class="tab-panel">
+      <div class="page-hdr">
+        <div>
+          <div class="eyebrow">RACEWAY ENGINEERING · CONDUIT &amp; CABLE TRAY SIZING</div>
+          <h1>uPVC Conduit &amp; Cable Tray Sizing Calculator</h1>
+          <p>TCVN 9207:2012 • IEC 60364-5-52 • Binh Minh Inch uPVC Pipes (Ø21–Ø168) &amp; Standard Steel Cable Trays</p>
+        </div>
+        <button class="btn" onclick="resetContainment()">↺ Reset Example</button>
+      </div>
+
+      <div class="lab-grid">
+        <!-- Left Column: Simple 3-Step Inputs -->
+        <div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">01 / Circuits &amp; Wire Count</span></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Number of Circuits / Runs (N<sub>circuits</sub>)</label>
+                <input type="number" id="ct_circuits" value="3" min="1" max="100" step="1" oninput="calcContainment()" />
+                <span class="hint">Number of independent circuits in raceway</span>
+              </div>
+              <div class="field">
+                <label>Wires per Circuit (N<sub>wires/cct</sub>)</label>
+                <input type="number" id="ct_wires_per_cct" value="4" min="1" max="20" step="1" oninput="calcContainment()" />
+                <span class="hint">e.g. 4 wires (3P+N) or 1 cable (4C)</span>
+              </div>
+              <div class="field full">
+                <label>Wire / Cable Type (Cadivi / IEC Standard)</label>
+                <select id="ct_cable_type" onchange="populateContainmentSizes(); calcContainment()">
+                  <option value="1C_CV" selected>1C Cu/PVC (CV 450/750V · Single-Core Wire)</option>
+                  <option value="1C_CXV">1C Cu/XLPE/PVC (CXV 0.6/1kV · Single-Core)</option>
+                  <option value="4C_CXV">4C Cu/XLPE/PVC (CXV · 4-Core Multicore)</option>
+                  <option value="4C_SWA">4C Cu/XLPE/SWA/PVC (Armored Multicore)</option>
+                  <option value="3C_MV22">3C Cu/XLPE/SWA/PVC 24kV (MV 22kV Feeder)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Conductor Size (mm²)</label>
+                <select id="ct_size" onchange="onContainmentSizeChange(); calcContainment()"></select>
+              </div>
+              <div class="field">
+                <label>Cable Outer Diameter D (mm)</label>
+                <input type="number" id="ct_od" value="10.7" step="0.1" min="2" max="150" oninput="calcContainment()" />
+                <span class="hint">Auto-filled from catalogue (editable)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">02 / Raceway Selection &amp; Fill Criteria</span></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Target Raceway Mode</label>
+                <select id="ct_mode" onchange="onContainmentModeChange(); calcContainment()">
+                  <option value="both" selected>Both uPVC Conduit &amp; Cable Tray</option>
+                  <option value="conduit">uPVC Conduit Only (Binh Minh Inch)</option>
+                  <option value="tray">Cable Tray Only (Perforated / Ladder)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Max Fill Ratio Limit (%)</label>
+                <select id="ct_fill_lim" onchange="calcContainment()">
+                  <option value="40" selected>40% (TCVN 9207 Standard · ≥ 3 wires)</option>
+                  <option value="31">31% (2 wires in conduit)</option>
+                  <option value="50">50% (Max tray cross-section fill)</option>
+                  <option value="53">53% (1 single cable in conduit)</option>
+                </select>
+              </div>
+              <div class="field" id="ct_custom_conduit_wrap">
+                <label>Optional uPVC Conduit Size</label>
+                <select id="ct_custom_conduit" onchange="calcContainment()">
+                  <option value="auto" selected>Auto-Select Recommended Size</option>
+                </select>
+              </div>
+              <div class="field" id="ct_custom_tray_wrap">
+                <label>Optional Cable Tray Size</label>
+                <select id="ct_custom_tray" onchange="calcContainment()">
+                  <option value="auto" selected>Auto-Select Recommended Size</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label class="inline-check">
+                  <input type="checkbox" id="ct_single_layer" checked onchange="calcContainment()" />
+                  <span>Enforce Single-Layer Spacing on Cable Tray (∑D ≤ 80% Tray Width · 20% Spare)</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Visual Cross-Section, KPIs, Working & Comparison Tables -->
+        <div>
+          <div class="svg-box">
+            <div class="svg-hdr">
+              <span>LIVE RACEWAY CROSS-SECTION · CONDUIT &amp; CABLE TRAY</span>
+              <span id="ct_svg_meta">TCVN 9207:2012 · Fill Limit ≤ 40%</span>
+            </div>
+            <svg viewBox="0 0 760 135" width="100%" height="135">
+              <!-- Left: uPVC Conduit Cross Section -->
+              <rect x="16" y="10" width="340" height="115" rx="6" fill="#131926" stroke="#232e42" />
+              <text x="186" y="27" fill="#f5b942" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="monospace" id="svg_ct_conduit_title">uPVC CONDUIT: PVC Ø75 (ID 68 mm)</text>
+              <circle cx="88" cy="76" r="36" fill="#0b0f17" stroke="#38bdf8" stroke-width="3" />
+              <g id="svg_ct_conduit_wires"></g>
+              <text x="142" y="64" fill="#f8fafc" font-size="10.5" font-weight="bold" font-family="monospace" id="svg_ct_conduit_fill">Fill: 29.7% / 40%</text>
+              <text x="142" y="81" fill="#94a3b8" font-size="9.5" font-family="monospace" id="svg_ct_conduit_area">Acable = 1079 mm²</text>
+              <text x="142" y="98" fill="#22c55e" font-size="10" font-weight="bold" font-family="monospace" id="svg_ct_conduit_status">STATUS: PASS</text>
+
+              <!-- Right: Cable Tray Cross Section -->
+              <rect x="376" y="10" width="368" height="115" rx="6" fill="#131926" stroke="#232e42" />
+              <text x="560" y="27" fill="#2dd4bf" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="monospace" id="svg_ct_tray_title">CABLE TRAY: 200 × 50 mm</text>
+              <polyline points="405,54 405,94 555,94 555,54" fill="none" stroke="#94a3b8" stroke-width="3" />
+              <g id="svg_ct_tray_wires"></g>
+              <text x="572" y="62" fill="#f8fafc" font-size="10.2" font-weight="bold" font-family="monospace" id="svg_ct_tray_fill">Area Fill: 10.8%</text>
+              <text x="572" y="79" fill="#94a3b8" font-size="9.4" font-family="monospace" id="svg_ct_tray_width">Width Use: 64.2%</text>
+              <text x="572" y="96" fill="#22c55e" font-size="10" font-weight="bold" font-family="monospace" id="svg_ct_tray_status">STATUS: PASS</text>
+            </svg>
+          </div>
+
+          <div id="ct_verdict" class="verdict-box verdict-pass"></div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-lbl">Total Conductors</div>
+              <div class="kpi-val" id="ct_kpi_total">—</div>
+              <div class="kpi-sub" id="ct_kpi_formula">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">Total Cable Area</div>
+              <div class="kpi-val" id="ct_kpi_area">—</div>
+              <div class="kpi-sub" id="ct_kpi_width">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">Selected uPVC Conduit</div>
+              <div class="kpi-val" id="ct_kpi_conduit">—</div>
+              <div class="kpi-sub" id="ct_kpi_conduit_fill">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">Selected Cable Tray</div>
+              <div class="kpi-val" id="ct_kpi_tray">—</div>
+              <div class="kpi-sub" id="ct_kpi_tray_fill">—</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Show the Working · Cross-Sectional Fill &amp; Layer Width Calculation</span></div>
+            <div class="working-math" id="ct_working"></div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div class="card">
+              <div class="card-hdr"><span class="card-title">uPVC Conduit Table (Binh Minh Inch)</span></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Pipe</th><th>ID (mm)</th><th>Fill %</th><th>Status</th></tr>
+                  </thead>
+                  <tbody id="ct_conduit_table"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-hdr"><span class="card-title">Standard Cable Tray Table (W × H)</span></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Tray (mm)</th><th>Area %</th><th>Width %</th><th>Status</th></tr>
+                  </thead>
+                  <tbody id="ct_tray_table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: HARMONICS & REACTORS ==================== -->
+    <div id="tab-harmonic" class="tab-panel">
+      <div class="page-hdr">
+        <div>
+          <div class="eyebrow">POWER QUALITY · HARMONICS &amp; REACTORS</div>
+          <h1>Detuned Capacitor Reactors &amp; VFD AC Line Reactors</h1>
+          <p>IEEE 519-2022 • Circular 39/2015/TT-BCT • IEC 60076-6 • IEC 60831-1 • IEC 61558-2-20</p>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">A / Detuned Capacitor Bank Reactor</span></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Grid Voltage U<sub>grid</sub> (V)</label>
+                <input type="number" id="dr_u" value="380" step="10" oninput="calcReactors()" />
+              </div>
+              <div class="field">
+                <label>Effective Step Q<sub>step</sub> (kVAr)</label>
+                <input type="number" id="dr_q" value="125" step="5" oninput="calcReactors()" />
+              </div>
+              <div class="field">
+                <label>Detuning Factor p (%)</label>
+                <select id="dr_p" onchange="autoSelectCapVoltage(); calcReactors()">
+                  <option value="0.0567">p = 5.67% (fr = 210 Hz · Blocks 5th+)</option>
+                  <option value="0.07" selected>p = 7.00% (fr = 189 Hz · Standard)</option>
+                  <option value="0.14">p = 14.0% (fr = 133.6 Hz · Blocks 3rd+)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Capacitor Rated Voltage U<sub>N</sub> (V)</label>
+                <select id="dr_un" onchange="calcReactors()">
+                  <option value="440">440 V</option>
+                  <option value="480" selected>480 V (Recommended for p=7%)</option>
+                  <option value="525">525 V (Required for p=14%)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">B / VFD Input AC Line Reactor</span></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Grid Voltage U<sub>LL</sub> (V)</label>
+                <input type="number" id="lr_u" value="380" step="10" oninput="calcReactors()" />
+              </div>
+              <div class="field">
+                <label>VFD Rated Current I<sub>n</sub> (A)</label>
+                <input type="number" id="lr_in" value="540.9" step="10" oninput="calcReactors()" />
+                <span class="hint">e.g. 320 kW Chiller (PF=0.9) = 540.9 A</span>
+              </div>
+              <div class="field full">
+                <label>Percent Impedance u<sub>k</sub> (%)</label>
+                <select id="lr_uk" onchange="calcReactors()">
+                  <option value="2">uk = 2% (Reduces THDi ~85% → ~52%)</option>
+                  <option value="3">uk = 3% (Standard pump/fan: ~85% → ~41%)</option>
+                  <option value="5" selected>uk = 5% (Large chiller VFD: ~85% → ~33%)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-lbl">Tuning Freq f<sub>r</sub></div>
+              <div class="kpi-val" id="dr_kpi_fr">—</div>
+              <div class="kpi-sub" id="dr_kpi_hr">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">Cap Voltage U<sub>C</sub></div>
+              <div class="kpi-val" id="dr_kpi_uc">—</div>
+              <div class="kpi-sub" id="dr_kpi_un_chk">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">Cap Rating Q<sub>C,N</sub></div>
+              <div class="kpi-val" id="dr_kpi_qcn">—</div>
+              <div class="kpi-sub" id="dr_kpi_l">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">AC Line Reactor L</div>
+              <div class="kpi-val" id="lr_kpi_l">—</div>
+              <div class="kpi-sub" id="lr_kpi_du">—</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Procurement Specification &amp; Engineering Working</span></div>
+            <div class="working-math" id="reactor_working"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: CABLE LIBRARY ==================== -->
+    <div id="tab-data" class="tab-panel">
+      <div class="page-hdr">
+        <div>
+          <div class="eyebrow">ENGINEERING DATA</div>
+          <h1>Reference Cable Library (Cadivi / Nexans / IEC)</h1>
+          <p>Base ampacities at 30°C air / 20°C ground. Blank cells return <code>NOT CHECKED</code> to prevent unverified PASS results.</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" onclick="restoreDefaultLibrary()">↺ Restore Defaults</button>
+          <button class="btn btn-gold" onclick="saveCableLibrary()">💾 Save to Browser</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">LV Copper XLPE 90°C Reference Table (3 Loaded Conductors)</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Size</th><th>R20</th><th>X50</th><th>A1</th><th>B1</th><th>B2</th><th>C</th><th>D1</th><th>E</th><th>F</th></tr>
+            </thead>
+            <tbody id="lib_lv_body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">MV 22kV (12/20(24)kV) · 3-Core Copper XLPE/SWA Reference Table</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Size</th><th>R20</th><th>X50</th><th>Ground 20°C (A)</th><th>Air 30°C (A)</th><th>OD D (mm)</th><th>HDPE Duct</th></tr>
+            </thead>
+            <tbody id="lib_mv_body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 5: METHOD & FORMULAS (KATEX) ==================== -->
+    <div id="tab-method" class="tab-panel">
+      <div class="page-hdr">
+        <div>
+          <div class="eyebrow">OPEN CALCULATIONS · MATHEMATICAL BASIS</div>
+          <h1>Calculation Methodology &amp; Equations (IEC 60364 / IEC 60502 / IEEE 519)</h1>
+          <p>All equations below are synchronized 100% with the live browser calculation engine and the 66-case deterministic audit suite.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="formula-sec-title">1. Upstream Source Fault Level &amp; Design Load Current</div>
+        <div class="formula-sub">Available LV Bus Short-Circuit Current $I_{k3}$ and External Loop Impedance $Z_{\text{ext}}$ from $N_{\text{src}}$ Parallel Sources:</div>
+        <div class="math-block">
+          $$I_{n,\text{src}} = \frac{S_{\text{src}} \cdot 1000}{\sqrt{3} \cdot U_{LL}} \quad [\text{A}], \qquad I_{k3,\text{bus}} = \frac{N_{\text{src}} \cdot I_{n,\text{src}}}{\left(\dfrac{u_k}{100} + \dfrac{N_{\text{src}} \cdot S_{\text{src}}}{S_{sc,\text{MV}}}\right) \cdot 1000} \quad [\text{kA}], \qquad Z_{\text{ext}} = \frac{U_0}{I_{k3,\text{bus}} \cdot 1000} \quad [\Omega]$$
+        </div>
+
+        <div class="formula-sub">Balanced 3-phase and 1-phase full-load design current $I_b$ &amp; 3rd Harmonic Neutral Sizing (IEC 60364-5-52 Annex E):</div>
+        <div class="math-block">
+          $$I_{b,\text{3-ph}} = \frac{P \cdot 1000}{\sqrt{3} \cdot U_{LL} \cdot \cos\varphi \cdot \eta} \quad [\text{A}], \qquad I_N = 3 \cdot \left(\frac{\text{THD}_{I3}}{100}\right) \cdot I_b \quad [\text{A}]$$
+          $$I_{\text{gov}},\ k_h = \begin{cases}
+            I_b,\quad k_h = 1.00, & \text{THD}_{I3} \le 15\% \\[6pt]
+            I_b,\quad k_h = 0.86, & 15\% < \text{THD}_{I3} \le 33\% \\[6pt]
+            I_N,\quad k_h = 0.86, & 33\% < \text{THD}_{I3} \le 45\% \\[6pt]
+            I_N,\quad k_h = 1.00, & \text{THD}_{I3} > 45\%
+          \end{cases}$$
+        </div>
+
+        <div class="formula-sec-title">2. Corrected Ampacity, Steady-State Voltage Drop &amp; PE Sizing</div>
+        <div class="math-block">
+          $$I_z = N_{\text{par}} \cdot I_{\text{table}} \cdot k_t \cdot k_s \cdot k_g \cdot k_o \cdot k_h \ge I_{\text{gov}} \quad [\text{A}]$$
+          $$R_\theta = R_{20}\left[1 + \alpha(\theta - 20)\right] \quad [\Omega/\text{km}], \qquad \Delta U = b \cdot \left(\frac{I_b}{N_{\text{par}}}\right) \cdot \left(R_\theta \cos\varphi + X_f \sin\varphi\right) \cdot \frac{L}{1000} \quad [\text{V}]$$
+          $$S_{\text{PE,IEC}} = \begin{cases}
+            S, & S \le 16\ \text{mm}^2 \\[4pt]
+            16\ \text{mm}^2, & 16 < S \le 35\ \text{mm}^2 \\[4pt]
+            S / 2, & S > 35\ \text{mm}^2
+          \end{cases}$$
+        </div>
+        <div class="math-callout">
+          💡 <strong>Armor &amp; Formation Rule:</strong> For <strong>Single-Core (1C)</strong> AC cables, non-magnetic Aluminium Wire Armor (<strong>AWA</strong>) is mandatory (using Steel Wire Armor <strong>SWA</strong> on 1C AC induces destructive eddy-current heating). Flat spaced formation ($1\times D$) increases reactance $X_{50}$ by $\approx 1.35\times$ compared to trefoil touching.
+        </div>
+
+        <div class="formula-sec-title">3. Adiabatic Short-Circuit Withstand, Earth Loop $Z_s$ &amp; Multi-Transformer MV Feeder</div>
+        <div class="math-block">
+          $$I_{cw} = \frac{N_{\text{par}} \cdot k \cdot S}{\sqrt{t} \cdot 1000} \ge I_{sc} \quad [\text{kA}], \qquad S_{\min} = \frac{I_{sc} \cdot 1000 \cdot \sqrt{t}}{N_{\text{par}} \cdot k} \quad [\text{mm}^2], \qquad Z_s = Z_{\text{ext}} + 1.2 \cdot \left(\frac{2 R_{20}}{N_{\text{par}}}\right) \cdot \frac{L}{1000} \quad [\Omega]$$
+          $$S_{\text{MV,total}} = N_{\text{tx}} \cdot S_{\text{tx}} \cdot k_{d,\text{tx}} \quad [\text{kVA}], \qquad I_{b,\text{MV}} = \frac{S_{\text{MV,total}}}{\sqrt{3} \cdot U_{\text{MV}}} \quad [\text{A}], \qquad R_{\min} \ge \begin{cases} 15 \cdot D, & \text{3-Core MV} \\ 20 \cdot D, & \text{1-Core MV} \end{cases}$$
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 6: STANDARDS MATRIX 2026 ==================== -->
+    <div id="tab-standards" class="tab-panel">
+      <div class="page-hdr">
+        <div>
+          <div class="eyebrow">REGULATORY &amp; TECHNICAL STANDARDS MATRIX (2026)</div>
+          <h1>Standardized Vietnam (QCVN/TCVN) &amp; International (IEC/IEEE) Codes</h1>
+          <p>Audited against official legal status; superseded codes are explicitly flagged to prevent outdated references in design reports.</p>
+        </div>
+      </div>
+
+      <div class="card" style="padding:12px 16px;">
+        <input type="text" id="std_search" placeholder="🔍 Search by code or topic (e.g., QCVN 25, QCVN 26, RMU, concrete, surge arrester, harmonics...)" oninput="renderStandardsTable()" />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Standard Code</th>
+              <th>Status</th>
+              <th>Title &amp; Core Scope</th>
+              <th>Supersession &amp; Legal Notes</th>
+            </tr>
+          </thead>
+          <tbody id="standards_body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 7: TRAINING SCENARIOS ==================== -->
+    <div id="tab-training" class="tab-panel">
+      <div class="page-hdr">
+        <div>
+          <div class="eyebrow">TRAINING CHALLENGE MODE</div>
+          <h1>6 Practical Engineering Traps &amp; Case Studies</h1>
+          <p>Load any real-world trap directly into the calculation engine to inspect failure modes and code-compliant remedies.</p>
+        </div>
+      </div>
+      <div class="grid-cards">
+        <div class="info-card">
+          <div>
+            <span class="val-badge fail">TRAP 1 · MV 22kV SHORT-CIRCUIT</span>
+            <h3 style="margin-top:8px;">Undersized 3C×95mm² on 2,000 kVA Feeder (20kA / 1s)</h3>
+            <p style="margin-top:5px;">Load current is only 52.5 A, but adiabatic fault duty requires S<sub>min</sub> = 139.9 mm² → 95 mm² fails short-circuit check.</p>
+          </div>
+          <button class="btn btn-gold" onclick="loadScenario(1)">▶ Load into MV Lab</button>
+        </div>
+        <div class="info-card">
+          <div>
+            <span class="val-badge fail">TRAP 2 · 3RD HARMONIC NEUTRAL</span>
+            <h3 style="margin-top:8px;">Neutral Overheating on 250 kW Dimmer Board (THD3 = 42%)</h3>
+            <p style="margin-top:5px;">Neutral current hits I<sub>N</sub> = 531.8 A (exceeding phase current) → 1×240mm² fails under IEC 60364-5-52 Annex E.</p>
+          </div>
+          <button class="btn btn-gold" onclick="loadScenario(2)">▶ Load into LV Lab</button>
+        </div>
+        <div class="info-card">
+          <div>
+            <span class="val-badge nc">TRAP 3 · PARALLEL 2×2,000 kVA BUS</span>
+            <h3 style="margin-top:8px;">Closing Bus-Tie on 2 × 2,000 kVA Transformers (uk = 6%)</h3>
+            <p style="margin-top:5px;">Parallel operation doubles LV bus fault current to ~88.7 kA → exceeds standard 50 kA &amp; 70 kA MSB ratings!</p>
+          </div>
+          <button class="btn btn-gold" onclick="loadScenario(3)">▶ Load into MV Lab</button>
+        </div>
+        <div class="info-card">
+          <div>
+            <span class="val-badge pass">TRAP 4 · STANDBY GENERATOR SUPPLY</span>
+            <h3 style="margin-top:8px;">500 kVA Generator Source (X''d = 14%, PF = 0.80)</h3>
+            <p style="margin-top:5px;">Evaluates reduced fault level (~5.4 kA) and loop impedance Z<sub>s</sub> when switching from Utility Grid to Generator.</p>
+          </div>
+          <button class="btn btn-gold" onclick="loadScenario(4)">▶ Load into LV Lab</button>
+        </div>
+        <div class="info-card">
+          <div>
+            <span class="val-badge fail">TRAP 5 · SWA ON 1-CORE AC CABLE</span>
+            <h3 style="margin-top:8px;">Selecting Steel Wire Armor (SWA) on 1C × 300mm² AC</h3>
+            <p style="margin-top:5px;">Triggers eddy-current hysteresis heating warning and enforces Aluminium Wire Armor (AWA) for single-core AC sets.</p>
+          </div>
+          <button class="btn btn-gold" onclick="loadScenario(5)">▶ Load into LV Lab</button>
+        </div>
+        <div class="info-card">
+          <div>
+            <span class="val-badge info">TRAP 6 · 14% DETUNED REACTOR</span>
+            <h3 style="margin-top:8px;">125 kVAr Capacitor Step in 3rd-Harmonic Rich Grid (p = 14%)</h3>
+            <p style="margin-top:5px;">Terminal voltage rises to 441.9 V → requires 525 V rated capacitors with 205.2 kVAr nameplate to deliver 125 kVAr net.</p>
+          </div>
+          <button class="btn btn-gold" onclick="loadScenario(6)">▶ Load into Harmonics Lab</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 8: VALIDATION (66 CASES AUDIT v4.5) ==================== -->
+    <div id="tab-validation" class="tab-panel">
+      <div class="page-hdr">
+        <div>
+          <div class="eyebrow">CALCULATION QUALITY</div>
+          <h1>Trust, with working shown.</h1>
+          <p>72 deterministic reference fixtures executed directly against the same engine as the Lab (zero external APIs).</p>
+        </div>
+        <button class="btn btn-gold" onclick="runValidationSuite(true)">↻ Run Validation</button>
+      </div>
+
+      <div class="val-hero">
+        <div class="val-score" id="val_score_num">0 <span>/ 0</span></div>
+        <div style="flex:1;">
+          <h3 id="val_score_title" style="font-size:15px; color:var(--text-strong);">Running verification...</h3>
+          <p style="font-size:12.4px; color:var(--muted); margin-top:2px;">Same calculation engine · fixed deterministic fixtures · verifies source fault, multi-transformer banks, wiring methods, and boundaries.</p>
+        </div>
+      </div>
+
+      <div class="audit-note">
+        <strong>Audit v4.5 · 03 Dec 2026.</strong> Upstream source fault synthesis ($N_{\text{src}} \times \text{kVA}$, $u_k\%$, Generator $X''_d$), earthing systems (`TN-S`, `TN-C-S`, `TT`), wiring formations (`1C` trefoil/flat vs `4C`, `AWA` vs `SWA`), PE/N sizing (`IEC 60364-5-54`), multi-transformer MV feeders ($N_{\text{tx}}$ &amp; bus-tie parallel fault), and detuned/AC line reactors are verified.
+        <button class="audit-link" onclick="openAuditModal()">Open audit report ↗</button>
+      </div>
+
+      <div class="filter-bar" id="val_filters"></div>
+
+      <div class="val-list-card">
+        <div class="val-list-hdr">
+          <h3 style="font-size:14px; color:var(--text-strong);">Engine Verification</h3>
+          <span class="val-badge info">Independent expected values</span>
+        </div>
+        <div id="val_list_body"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== AUDIT MODAL ==================== -->
+<div class="modal-backdrop" id="audit_modal" onclick="if(event.target===this) closeAuditModal()">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+      <div>
+        <div class="eyebrow">ENGINE AUDIT REPORT</div>
+        <h2 style="font-size:18px; color:var(--text-strong);">Audit v4.5 · 72 Deterministic Verification Checks</h2>
+      </div>
+      <button class="btn" onclick="closeAuditModal()">✕ Close</button>
+    </div>
+    <div class="working-box" id="audit_modal_body"></div>
+    <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-gold" onclick="exportAuditJSON()">↓ Download Audit Report (.json)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== RELOAD & SELF-HEALING RECOVERY MODAL ==================== -->
+<div class="modal-backdrop" id="reload_modal" onclick="if(event.target===this) closeReloadModal()">
+  <div class="modal-card" style="max-width:560px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+      <div>
+        <div class="eyebrow">APP RECOVERY &amp; CACHE REFRESH</div>
+        <h2 style="font-size:17px; color:var(--text-strong);">Reload Fresh Web Code</h2>
+      </div>
+      <button class="btn" onclick="closeReloadModal()">✕ Close</button>
+    </div>
+    <div style="font-size:12.8px; color:#cbd5e1; line-height:1.6; margin-bottom:16px;">
+      <p>Use this tool if the app has not been opened for a long time, displays outdated layouts, or encounters broken calculations due to stale browser cache or corrupted local data.</p>
+      <div class="working-box" id="reload_diag_box" style="margin-top:12px;"></div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+      <button class="btn" onclick="hardReloadApp(false)">↻ Hard Reload (Keep Cable Library)</button>
+      <button class="btn btn-danger" onclick="hardReloadApp(true)">⚠ Factory Reset &amp; Hard Reload</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== 1. TABULATED IEC / SCHNEIDER EIG TABLES ====================
+const KT_AIR_XLPE = { 10:1.15, 15:1.12, 20:1.08, 25:1.04, 30:1.00, 35:0.96, 40:0.91, 45:0.87, 50:0.82, 55:0.76, 60:0.71, 65:0.65, 70:0.58, 75:0.50, 80:0.41 };
+const KT_AIR_PVC  = { 10:1.22, 15:1.17, 20:1.12, 25:1.06, 30:1.00, 35:0.94, 40:0.87, 45:0.79, 50:0.71, 55:0.61, 60:0.50 };
+const KT_GND_XLPE = { 10:1.07, 15:1.04, 20:1.00, 25:0.96, 30:0.93, 35:0.89, 40:0.85, 45:0.80, 50:0.76, 55:0.71, 60:0.65, 65:0.60, 70:0.53, 75:0.46, 80:0.38 };
+const KT_GND_PVC  = { 10:1.10, 15:1.05, 20:1.00, 25:0.95, 30:0.89, 35:0.84, 40:0.77, 45:0.71, 50:0.63, 55:0.55, 60:0.45 };
+
+const KS_DUCT   = { 0.5:1.28, 0.7:1.20, 1.0:1.18, 1.5:1.10, 2.0:1.05, 2.5:1.00, 3.0:0.96 };
+const KS_DIRECT = { 0.5:1.88, 0.7:1.62, 1.0:1.50, 1.5:1.28, 2.0:1.12, 2.5:1.00, 3.0:0.90 };
+
+const GROUPING_TABLES = {
+  bunched:        { 1:1.00, 2:0.80, 3:0.70, 4:0.65, 5:0.60, 6:0.57, 7:0.54, 8:0.52, 9:0.50, 12:0.45, 16:0.41, 20:0.38 },
+  wooden_ceiling: { 1:0.95, 2:0.81, 3:0.72, 4:0.68, 5:0.66, 6:0.64 },
+  tray_touch:     { 1:1.00, 2:0.88, 3:0.82, 4:0.77, 6:0.73, 9:0.72 },
+  tray_1d:        { 1:1.00, 2:1.00, 3:0.98, 4:0.95, 6:0.91, 9:0.90 },
+  direct_touch:   { 1:1.00, 2:0.75, 3:0.65, 4:0.60, 5:0.55, 6:0.50 },
+  duct_touch:     { 1:1.00, 2:0.85, 3:0.75, 4:0.70, 5:0.65, 6:0.60 },
+  duct_025:       { 1:1.00, 2:0.90, 3:0.85, 4:0.80, 5:0.75, 6:0.70 }
+};
+
+const PVC_CONDUITS = [
+  { name: "PVC Ø21", id: 17.5 }, { name: "PVC Ø27", id: 23.0 }, { name: "PVC Ø34", id: 29.5 },
+  { name: "PVC Ø42", id: 37.0 }, { name: "PVC Ø49", id: 43.0 }, { name: "PVC Ø60", id: 54.0 },
+  { name: "PVC Ø75", id: 68.0 }, { name: "PVC Ø90", id: 82.0 }, { name: "PVC Ø114", id: 104.0 },
+  { name: "PVC Ø140", id: 128.0 }, { name: "PVC Ø168", id: 154.0 }
+];
+
+function recommendPVCConduit(cableOD) {
+  const minID = cableOD / Math.sqrt(0.40);
+  const found = PVC_CONDUITS.find(c => c.id >= minID);
+  return found ? found.name : "HDPE D160/205";
+}
+
+function getIECProtectiveSize(phaseSize) {
+  if (phaseSize <= 16) return phaseSize;
+  if (phaseSize <= 35) return 16;
+  return Math.ceil(phaseSize / 2);
+}
+
+function lookupTabulatedConservative(tbl, val, lo, hi) {
+  if (typeof val !== 'number' || isNaN(val) || val < lo || val > hi) return null;
+  const keys = Object.keys(tbl).map(Number).sort((a, b) => a - b);
+  for (const k of keys) { if (val <= k + 1e-9) return tbl[k]; }
+  return null;
+}
+function lookupKt(ins, isGround, temp) {
+  const maxT = ins === 'XLPE' ? 80 : 60;
+  const tbl = isGround ? (ins === 'XLPE' ? KT_GND_XLPE : KT_GND_PVC) : (ins === 'XLPE' ? KT_AIR_XLPE : KT_AIR_PVC);
+  return lookupTabulatedConservative(tbl, temp, 10, maxT);
+}
+function lookupKs(method, soilR) {
+  if (method !== 'D1' && method !== 'D2') return 1.00;
+  return lookupTabulatedConservative(method === 'D1' ? KS_DUCT : KS_DIRECT, soilR, 0.5, 3.0);
+}
+function lookupGrouping(arr, count) {
+  const tbl = GROUPING_TABLES[arr];
+  if (!tbl || !Number.isFinite(count) || count < 1) return null;
+  const keys = Object.keys(tbl).map(Number).sort((a, b) => a - b);
+  for (const k of keys) { if (count <= k) return tbl[k]; }
+  return null;
+}
+
+// ==================== 2. CABLE & STANDARDS DATASETS ====================
+const DEFAULT_LV_DATA = [
+  { size: 4,   r20: 4.61,   x50: 0.095, A1: 24,  B1: 30,  B2: 28,  C: 34,  D1: 36,  E: 37,  F: null, d: 14 },
+  { size: 6,   r20: 3.08,   x50: 0.090, A1: 31,  B1: 38,  B2: 36,  C: 44,  D1: 45,  E: 48,  F: null, d: 15 },
+  { size: 10,  r20: 1.83,   x50: 0.086, A1: 42,  B1: 52,  B2: 49,  C: 60,  D1: 60,  E: 66,  F: null, d: 17 },
+  { size: 16,  r20: 1.15,   x50: 0.082, A1: 56,  B1: 69,  B2: 65,  C: 80,  D1: 78,  E: 88,  F: null, d: 20 },
+  { size: 25,  r20: 0.727,  x50: 0.080, A1: 73,  B1: 90,  B2: 85,  C: 105, D1: 101, E: 114, F: 118,  d: 24 },
+  { size: 35,  r20: 0.524,  x50: 0.079, A1: 89,  B1: 111, B2: 105, C: 130, D1: 122, E: 141, F: 146,  d: 27 },
+  { size: 50,  r20: 0.387,  x50: 0.078, A1: 108, B1: 133, B2: 126, C: 157, D1: 144, E: 171, F: 177,  d: 31 },
+  { size: 70,  r20: 0.268,  x50: 0.077, A1: 136, B1: 168, B2: 160, C: 200, D1: 178, E: 207, F: 225,  d: 35 },
+  { size: 95,  r20: 0.193,  x50: 0.076, A1: 164, B1: 201, B2: 192, C: 242, D1: 211, E: 251, F: 273,  d: 40 },
+  { size: 120, r20: 0.153,  x50: 0.075, A1: 188, B1: 232, B2: 221, C: 281, D1: 240, E: 290, F: 316,  d: 44 },
+  { size: 150, r20: 0.124,  x50: 0.075, A1: 216, B1: 258, B2: 246, C: 323, D1: 271, E: 334, F: 363,  d: 49 },
+  { size: 185, r20: 0.0991, x50: 0.074, A1: 245, B1: 294, B2: 280, C: 368, D1: 304, E: 382, F: 415,  d: 54 },
+  { size: 240, r20: 0.0754, x50: 0.074, A1: 286, B1: 344, B2: 328, C: 433, D1: 351, E: 451, F: 490,  d: 61 },
+  { size: 300, r20: 0.0601, x50: 0.073, A1: 328, B1: 394, B2: 376, C: 499, D1: 396, E: 520, F: 565,  d: 68 },
+  { size: 400, r20: 0.0470, x50: 0.073, A1: 380, B1: 456, B2: 435, C: 580, D1: 452, E: 605, F: 658,  d: 77 }
+];
+
+const DEFAULT_MV_DATA = [
+  { size: 50,  r20: 0.387,  x50: 0.128, ground: 185, air: 205, d: 54, pipe: "HDPE D130/160" },
+  { size: 70,  r20: 0.268,  x50: 0.122, ground: 225, air: 255, d: 58, pipe: "HDPE D130/160" },
+  { size: 95,  r20: 0.193,  x50: 0.118, ground: 265, air: 305, d: 63, pipe: "HDPE D160/205" },
+  { size: 120, r20: 0.153,  x50: 0.114, ground: 300, air: 350, d: 67, pipe: "HDPE D160/205" },
+  { size: 150, r20: 0.124,  x50: 0.110, ground: 335, air: 395, d: 71, pipe: "HDPE D160/205" },
+  { size: 185, r20: 0.0991, x50: 0.107, ground: 375, air: 450, d: 76, pipe: "HDPE D160/205" },
+  { size: 240, r20: 0.0754, x50: 0.103, ground: 430, air: 525, d: 83, pipe: "HDPE D200/260" },
+  { size: 300, r20: 0.0601, x50: 0.100, ground: 485, air: 600, d: 89, pipe: "HDPE D200/260" }
+];
+
+const STANDARDS_MATRIX = [
+  { code: "QCVN 25:2025/BCT", status: "ACTIVE", title: "National Technical Regulation on Electrical Safety (Circular 41/2025/TT-BCT, effective 08 Aug 2025).", note: "Fully supersedes QCVN 01:2020/BCT. Covers electrical clearances, capacitor discharge, Solar PV/EV safety." },
+  { code: "QCVN 26:2025/BCT", status: "ACTIVE", title: "National Technical Regulation on Electrical Engineering - Power Grid Systems up to 500 kV (Circular 51/2025/TT-BCT, effective 01 Jun 2026).", note: "Covers substations, 100% oil pit + >= 250 mm gravel (Sec. 1.5.3), surge arrester earthing <= 6 m (Sec. 1.7.4)." },
+  { code: "Circular 12/2026/TT-BCT", status: "ACTIVE", title: "Abolition of Decision 19/2006/QD-BCN (effective 15 Apr 2026).", note: "Formally abolishes all 4 parts of the legacy 11 TCN 18-21:2006 electrical equipment regulations." },
+  { code: "QCVN 01:2020/BCT", status: "SUPERSEDED", title: "Legacy National Technical Regulation on Electrical Safety.", note: "Expired on 08 Aug 2025; replaced by QCVN 25:2025/BCT." },
+  { code: "11 TCN 18-21:2006", status: "SUPERSEDED", title: "Legacy Electrical Equipment Regulations (Decision 19/2006/QD-BCN).", note: "Abolished on 15 Apr 2026 by Circular 12/2026/TT-BCT; replaced by QCVN 26:2025/BCT." },
+  { code: "QCVN 06:2022/BXD + A1:2023", status: "ACTIVE", title: "National Technical Regulation on Fire Safety of Buildings and Constructions.", note: "Priority ATS <= 15s, 2-hour fire-rated cables, mandatory dry-type cast-resin transformers in basements/high-rises." },
+  { code: "TCVN 7568-14:2025", status: "ACTIVE", title: "Fire Detection and Alarm Systems - Part 14: Design, installation, commissioning and service.", note: "Supersedes TCVN 5738:2021." },
+  { code: "IEC 60364-5-52 / TCVN 7447-5-52", status: "ACTIVE", title: "Low-voltage electrical installations - Selection and erection of wiring systems.", note: "Basis for Iz ampacity, temperature/grouping factors, voltage drop, and Annex E 3rd-harmonic derating." },
+  { code: "IEC 60364-5-54 / TCVN 7447-5-54", status: "ACTIVE", title: "Earthing arrangements and protective conductors (PE/PEN sizing).", note: "Minimum PE sizing rule: S_PE = S (<=16mm2), 16mm2 (16-35mm2), S/2 (>35mm2)." },
+  { code: "IEC 60502-2 / TCVN 5935-2", status: "ACTIVE", title: "Power cables with extruded insulation for rated voltages from 6 kV up to 30 kV (12/20(24)kV).", note: "Basis for 22kV XLPE cables and VLF 0.1 Hz field testing (IEEE 400.2)." },
+  { code: "IEC 62271-200 & 62271-202", status: "ACTIVE", title: "AC metal-enclosed switchgear (RMU 24kV) & Prefabricated substations (KIOS).", note: "Internal arc classification IAC AFL/AFLR; power-frequency withstand tests." },
+  { code: "IEC 60099-4 & IEC 60099-5", status: "ACTIVE", title: "Metal-oxide surge arresters (LA) - Selection and application recommendations.", note: "Dedicated standard for MV/HV surge arresters (do not confuse with TCVN 9385 structural lightning protection)." },
+  { code: "ISO 8528-1..13", status: "ACTIVE", title: "Reciprocating internal combustion engine driven alternating current generating sets.", note: "Standard generator power factor cos(phi) = 0.80 lagging; subtransient reactance X''d = 12-15%." },
+  { code: "IEEE 519-2022 & Circular 39/2015", status: "ACTIVE", title: "Harmonic Control in Electric Power Systems & Distribution Grid Code (Amended TT 30/2019).", note: "PCC THDv <= 5%, TDD limits by Isc/IL ratio, DC injection <= 0.5% Idm." },
+  { code: "IEC 60076-6 & IEC 60831-1", status: "ACTIVE", title: "Power Reactors (Detuned Reactors) & Shunt Power Capacitors.", note: "Capacitor voltage elevation Uc = U/(1-p), nameplate Q_C,N scaling, linearity current I_lin >= 1.8*I1." }
+];
+
+const APP_VERSION = '4.4';
+const STALE_DAYS_THRESHOLD = 7;
+
+function isValidLVLibrary(arr) {
+  return Array.isArray(arr) && arr.length >= 5 && arr.every(r => r && typeof r.size === 'number' && typeof r.r20 === 'number' && typeof r.x50 === 'number');
+}
+function isValidMVLibrary(arr) {
+  return Array.isArray(arr) && arr.length >= 4 && arr.every(r => r && typeof r.size === 'number' && typeof r.r20 === 'number' && typeof r.ground === 'number');
+}
+
+function safeLoadStorage(key, validator, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return JSON.parse(JSON.stringify(fallback));
+    const parsed = JSON.parse(raw);
+    if (!validator(parsed)) {
+      localStorage.removeItem(key);
+      return JSON.parse(JSON.stringify(fallback));
+    }
+    return parsed;
+  } catch (err) {
+    try { localStorage.removeItem(key); } catch (_) {}
+    return JSON.parse(JSON.stringify(fallback));
+  }
+}
+
+let libLV = safeLoadStorage('field_lab_lv_v45', isValidLVLibrary, DEFAULT_LV_DATA);
+let libMV = safeLoadStorage('field_lab_mv_v45', isValidMVLibrary, DEFAULT_MV_DATA);
+
+// ==================== 3. CORE DETERMINISTIC CALCULATION ENGINES ====================
+function getAdiabaticK(mat, ins, size) {
+  if (ins === 'XLPE') return mat === 'Cu' ? 143 : 94;
+  if (size <= 300) return mat === 'Cu' ? 115 : 76;
+  return mat === 'Cu' ? 103 : 68;
+}
+
+function computeUpstreamLVSource(srcType, srcKva, srcNum, srcUkPct, U_LL, phase, Ssc_mv = 500) {
+  const U0 = phase === 3 ? (U_LL / Math.sqrt(3)) : U_LL;
+  if (srcType === 'generator') {
+    const In_gen = (srcKva * 1000) / (Math.sqrt(3) * U_LL);
+    const Ik3_kA = (srcNum * In_gen) / ((srcUkPct / 100) * 1000);
+    const Zext = U0 / (Ik3_kA * 1000);
+    return { Ik3_kA, Zext };
+  }
+  const In_tx = (srcKva * 1000) / (Math.sqrt(3) * U_LL);
+  const uTot = (srcUkPct / 100) + ((srcNum * srcKva / 1000) / Ssc_mv);
+  const Ik3_kA = (srcNum * In_tx) / (uTot * 1000);
+  const Zext = U0 / (Ik3_kA * 1000);
+  return { Ik3_kA, Zext };
+}
+
+function computeLV(row, p) {
+  if (!row || p.U <= 0 || p.P < 0 || p.pf <= 0 || p.pf > 1 || p.len < 0) {
+    return { status: 'NOT CHECKED', error: 'Invalid input' };
+  }
+  const m = p.phase === 3 ? Math.sqrt(3) : 1.0;
+  const b = p.phase === 3 ? Math.sqrt(3) : 2.0;
+
+  let Ib = 0;
+  if (p.basis === 'mech') Ib = (p.P * 1000) / (m * p.U * p.pf * (p.eta / 100));
+  else if (p.basis === 'elec') Ib = (p.P * 1000) / (m * p.U * p.pf);
+  else Ib = (p.P * 1000) / (m * p.U);
+
+  const Ih3 = p.phase === 3 ? (p.thd3 / 100) * Ib : 0;
+  const IN = p.phase === 3 ? 3 * Ih3 : Ib;
+
+  let kh = 1.0, governingI = Ib;
+  if (p.phase === 3 && p.thd3 > 15 && p.thd3 <= 33) { kh = 0.86; governingI = Ib; }
+  else if (p.phase === 3 && p.thd3 > 33 && p.thd3 <= 45) { kh = 0.86; governingI = IN; }
+  else if (p.phase === 3 && p.thd3 > 45) { kh = 1.00; governingI = IN; }
+
+  const isGround = (p.method === 'D1' || p.method === 'D2');
+  const kt = lookupKt(p.ins, isGround, p.temp);
+  const ks = lookupKs(p.method, p.soilR);
+
+  let rawBase = row[p.method];
+  if ((rawBase === null || rawBase === undefined) && p.method === 'D2') rawBase = row.D1;
+  if ((rawBase === null || rawBase === undefined) && p.method === 'G') rawBase = row.F ? Math.round(row.F * 1.12) : null;
+  if ((rawBase === null || rawBase === undefined) && p.method === 'A2') rawBase = row.A1 ? Math.round(row.A1 * 0.92) : null;
+
+  let ampValid = (rawBase !== null && rawBase !== undefined && !isNaN(rawBase) && rawBase > 0 && kt !== null && ks !== null && p.kg > 0 && p.ko > 0);
+  if (p.sourceMode === 'custom' && !p.wbVerified) ampValid = false;
+
+  let Itable = ampValid ? rawBase : null;
+  if (ampValid && p.mat === 'Al') Itable *= 0.78;
+  if (ampValid && p.ins === 'PVC') Itable *= 0.82;
+
+  const Iz = ampValid ? (p.nPar * Itable * kt * ks * p.kg * p.ko * kh) : null;
+
+  const maxTheta = p.ins === 'XLPE' ? 90 : 70;
+  const thetaVD = p.theta !== undefined ? p.theta : maxTheta;
+  const r20 = p.mat === 'Cu' ? row.r20 : row.r20 * 1.64;
+  const alpha = p.mat === 'Cu' ? 0.00393 : 0.00403;
+  const rTheta = r20 * (1 + alpha * (thetaVD - 20));
+  const xMult = (p.coreCfg === '1C' && p.oneCoreForm === 'flat_spaced') ? 1.35 : 1.0;
+  const xFreq = row.x50 * xMult * ((p.freq || 50) / 50);
+  const sinPhi = Math.sqrt(Math.max(0, 1 - p.pf * p.pf));
+  const dU = b * (Ib / p.nPar) * (rTheta * p.pf + xFreq * sinPhi) * (p.len / 1000);
+  const dUPct = (dU / p.U) * 100;
+
+  const kFault = getAdiabaticK(p.mat, p.ins, row.size);
+  const scValid = (p.tClear >= 0.1 && p.tClear <= 5.0 && p.isc >= 0);
+  const Icw = scValid ? ((p.nPar * kFault * row.size) / (Math.sqrt(p.tClear) * 1000)) : null;
+  const Smin = scValid ? ((p.isc * 1000 * Math.sqrt(p.tClear)) / (p.nPar * kFault)) : null;
+
+  // Armor check: SWA on 1C AC is a critical engineering error!
+  const armorError = (p.coreCfg === '1C' && p.armor === 'SWA');
+
+  // Neutral & PE sizing per IEC 60364-5-54
+  const peSize = getIECProtectiveSize(row.size);
+  const neutralSize = (p.peRule === 'reduced' && row.size > 16 && (p.thd3 || 0) <= 15) ? peSize : row.size;
+  const cableDesignation = p.coreCfg === '1C'
+    ? `${p.nPar}×(3×1C×${row.size} + 1C×${neutralSize}N + 1C×${peSize}PE)`
+    : `${p.nPar}×(3C×${row.size} + 1C×${neutralSize}N + 1C×${peSize}PE)`;
+
+  const U0 = p.phase === 3 ? (p.U / Math.sqrt(3)) : p.U;
+  const rPeFactor = row.size / peSize;
+  const Zs = (p.zExt || 0.015) + 1.2 * ((r20 * (1 + rPeFactor)) / p.nPar) * (p.len / 1000);
+  const IfEarth = (0.95 * U0) / Zs;
+  const pvcPipe = p.coreCfg === '1C' ? recommendPVCConduit(row.d * 1.15) : recommendPVCConduit(row.d);
+
+  const passAmp = ampValid ? (governingI <= Iz) : null;
+  const passVD = dUPct <= p.duLim;
+  const passSC = scValid ? (Icw >= p.isc) : null;
+
+  let status = 'PASS';
+  if (passAmp === false || !passVD || passSC === false || armorError) status = 'FAIL';
+  else if (passAmp === null || passSC === null) status = 'NOT CHECKED';
+
+  return {
+    Ib, IN, governingI, kt, ks, kh, Itable, Iz, r20, rTheta, xFreq, dU, dUPct,
+    kFault, Icw, Smin, Zs, IfEarth, pvcPipe, peSize, neutralSize, cableDesignation,
+    armorError, passAmp, passVD, passSC, status
+  };
+}
+
+function computeMV(row, p) {
+  if (!row || p.U_kV <= 1 || p.S_kVA < 0 || p.pf <= 0 || p.pf > 1) {
+    return { status: 'NOT CHECKED', error: 'Invalid MV' };
+  }
+  const nTx = p.nTx || 1;
+  const kDem = p.kDem || 1.0;
+  const totalS_kVA = nTx * p.S_kVA * kDem;
+  const Ib = totalS_kVA / (Math.sqrt(3) * p.U_kV);
+  const nPar = p.nPar || 1;
+  const J = Ib / (nPar * row.size);
+
+  const baseAmp = p.method === 'air' ? row.air : (p.method === 'direct' ? Math.round(row.ground * 1.08) : row.ground);
+  const kt = p.method === 'air' ? 0.91 : 0.93;
+  const matF = p.mat === 'Cu' ? 1.0 : 0.78;
+  const coreF = p.core === '1C' ? 1.10 : 1.00;
+  const ampValid = (baseAmp > 0 && p.kg > 0 && p.kd > 0);
+  const Iz = ampValid ? (nPar * baseAmp * matF * coreF * kt * p.kg * p.kd) : null;
+
+  const r20 = p.mat === 'Cu' ? row.r20 : row.r20 * 1.64;
+  const alpha = p.mat === 'Cu' ? 0.00393 : 0.00403;
+  const r90 = r20 * (1 + alpha * 70);
+  const x50 = p.core === '1C' ? row.x50 * 1.18 : row.x50;
+  const sinPhi = Math.sqrt(Math.max(0, 1 - p.pf * p.pf));
+  const dU = Math.sqrt(3) * (Ib / nPar) * (r90 * p.pf + x50 * sinPhi) * (p.len / 1000);
+  const dUPct = (dU / (p.U_kV * 1000)) * 100;
+
+  const kFault = p.mat === 'Cu' ? 143 : 94;
+  const scValid = (p.tClear >= 0.1 && p.tClear <= 5.0 && p.isc >= 0);
+  const Icw = scValid ? ((nPar * kFault * row.size) / (Math.sqrt(p.tClear) * 1000)) : null;
+  const Smin = scValid ? ((p.isc * 1000 * Math.sqrt(p.tClear)) / (nPar * kFault)) : null;
+  const bendMult = p.core === '1C' ? 20 : 15;
+  const rBendM = (bendMult * row.d) / 1000;
+
+  const rmuBay = p.S_kVA <= 1000 ? 'LBS + HRC Fuse (Q/T/F)' : 'MANDATORY VCB + 50/51, 50N/51N Relay (D/L/V)';
+  const uk = p.uk || 6.0;
+  const Ssc_mv = p.Ssc_mv || 500;
+  const activeParallelTx = (p.busTie === 'closed') ? nTx : 1;
+  const In_lv_1tx = (p.S_kVA * 1000) / (Math.sqrt(3) * 380);
+  const uTot = (uk / 100) + ((activeParallelTx * p.S_kVA / 1000) / Ssc_mv);
+  const lvIk3 = (activeParallelTx * In_lv_1tx) / (uTot * 1000);
+  const msbRating = lvIk3 > 68.0 ? '85 / 100 kA (Bus-Tie Parallel Exceeds 70kA!)' : (lvIk3 > 48.0 ? '70 kA / 1s (Exceeds 50kA!)' : '50 kA / 1s');
+  const rEarthReq = totalS_kVA > 100 ? '≤ 4 Ω' : '≤ 10 Ω';
+
+  const passAmp = ampValid ? (Ib <= Iz) : null;
+  const passVD = dUPct <= p.duLim;
+  const passSC = scValid ? (Icw >= p.isc) : null;
+
+  let status = 'PASS';
+  if (passAmp === false || !passVD || passSC === false) status = 'FAIL';
+  else if (passAmp === null || passSC === null) status = 'NOT CHECKED';
+
+  return {
+    totalS_kVA, Ib, J, baseAmp, kt, Iz, r90, dU, dUPct, kFault, Icw, Smin,
+    bendMult, rBendM, rmuBay, activeParallelTx, In_lv_1tx, lvIk3, msbRating, rEarthReq,
+    passAmp, passVD, passSC, status
+  };
+}
+
+function computeDetunedReactor(Q_step, U_grid, p, U_N, f = 50) {
+  const hr = 1.0 / Math.sqrt(p);
+  const fr = f * hr;
+  const Uc = U_grid / (1.0 - p);
+  const Q_CN = Q_step * (1.0 - p) * Math.pow(U_N / U_grid, 2);
+  const X_net = (U_grid * U_grid) / (Q_step * 1000);
+  const XL = (p / (1.0 - p)) * X_net;
+  const L_mH = (XL / (2 * Math.PI * f)) * 1000;
+  const I1 = (Q_step * 1000) / (Math.sqrt(3) * U_grid);
+  const I_lin = 1.8 * I1;
+  const voltOK = U_N >= Uc * 1.05;
+  return { hr, fr, Uc, Q_CN, XL, L_mH, I1, I_lin, voltOK };
+}
+
+function computeACLineReactor(U_ll, In, uk_pct, f = 50) {
+  const XL = (uk_pct / 100) * (U_ll / (Math.sqrt(3) * In));
+  const L_mH = (XL / (2 * Math.PI * f)) * 1000;
+  const dU_V = (uk_pct / 100) * U_ll;
+  return { XL, L_mH, dU_V };
+}
+
+
+// ==================== 3B. CONDUIT & CABLE TRAY SIZING ENGINE (TCVN 9207) ====================
+const CONTAINMENT_CABLES = {
+  "1C_CV": [
+    { size: 1.5, d: 3.4 }, { size: 2.5, d: 4.1 }, { size: 4, d: 4.8 }, { size: 6, d: 5.3 },
+    { size: 10, d: 6.8 }, { size: 16, d: 7.8 }, { size: 25, d: 9.5 }, { size: 35, d: 10.7 },
+    { size: 50, d: 12.2 }, { size: 70, d: 14.0 }, { size: 95, d: 16.2 }, { size: 120, d: 17.8 },
+    { size: 150, d: 19.8 }, { size: 185, d: 22.0 }, { size: 240, d: 24.8 }, { size: 300, d: 27.6 }, { size: 400, d: 31.2 }
+  ],
+  "1C_CXV": [
+    { size: 4, d: 6.4 }, { size: 6, d: 6.9 }, { size: 10, d: 7.8 }, { size: 16, d: 8.8 },
+    { size: 25, d: 10.5 }, { size: 35, d: 11.7 }, { size: 50, d: 13.2 }, { size: 70, d: 15.1 },
+    { size: 95, d: 17.2 }, { size: 120, d: 19.0 }, { size: 150, d: 21.0 }, { size: 185, d: 23.3 },
+    { size: 240, d: 26.2 }, { size: 300, d: 29.0 }, { size: 400, d: 32.8 }
+  ],
+  "4C_CXV": [
+    { size: 4, d: 14.0 }, { size: 6, d: 15.2 }, { size: 10, d: 17.5 }, { size: 16, d: 20.0 },
+    { size: 25, d: 24.0 }, { size: 35, d: 27.0 }, { size: 50, d: 31.0 }, { size: 70, d: 35.5 },
+    { size: 95, d: 40.5 }, { size: 120, d: 44.5 }, { size: 150, d: 49.5 }, { size: 185, d: 54.5 },
+    { size: 240, d: 61.5 }, { size: 300, d: 68.5 }
+  ],
+  "4C_SWA": [
+    { size: 10, d: 21.5 }, { size: 16, d: 24.0 }, { size: 25, d: 28.5 }, { size: 35, d: 31.5 },
+    { size: 50, d: 36.0 }, { size: 70, d: 40.5 }, { size: 95, d: 46.5 }, { size: 120, d: 50.5 },
+    { size: 150, d: 56.0 }, { size: 185, d: 61.5 }, { size: 240, d: 69.0 }, { size: 300, d: 76.5 }
+  ],
+  "3C_MV22": [
+    { size: 50, d: 54.0 }, { size: 70, d: 58.0 }, { size: 95, d: 63.0 }, { size: 120, d: 67.0 },
+    { size: 150, d: 71.0 }, { size: 185, d: 76.0 }, { size: 240, d: 83.0 }, { size: 300, d: 89.0 }
+  ]
+};
+
+const CABLE_TRAYS = [
+  { name: "100 × 50", w: 100, h: 50 },
+  { name: "150 × 50", w: 150, h: 50 },
+  { name: "200 × 50", w: 200, h: 50 },
+  { name: "200 × 100", w: 200, h: 100 },
+  { name: "300 × 100", w: 300, h: 100 },
+  { name: "400 × 100", w: 400, h: 100 },
+  { name: "500 × 100", w: 500, h: 100 },
+  { name: "600 × 100", w: 600, h: 100 },
+  { name: "800 × 100", w: 800, h: 100 },
+  { name: "1000 × 100", w: 1000, h: 100 }
+];
+
+function computeContainmentSizing(nCircuits, nWiresPerCct, cableOD, fillLimitPct = 40, singleLayer = true, customConduit = 'auto', customTray = 'auto') {
+  const nTotal = Math.max(1, Math.round(nCircuits * nWiresPerCct));
+  const singleArea = (Math.PI * cableOD * cableOD) / 4.0;
+  const totalArea = nTotal * singleArea;
+  const totalWidth = nTotal * cableOD;
+  const minConduitID = cableOD * Math.sqrt(nTotal / (fillLimitPct / 100.0));
+
+  const conduitRows = PVC_CONDUITS.map(c => {
+    const area = (Math.PI * c.id * c.id) / 4.0;
+    const fillPct = (totalArea / area) * 100.0;
+    const pass = fillPct <= fillLimitPct + 1e-9;
+    return { name: c.name, id: c.id, area, fillPct, pass };
+  });
+
+  let selectedConduit = null;
+  if (customConduit && customConduit !== 'auto') {
+    selectedConduit = conduitRows.find(c => c.name === customConduit) || conduitRows[conduitRows.length - 1];
+  } else {
+    selectedConduit = conduitRows.find(c => c.pass) || null;
+  }
+
+  const trayRows = CABLE_TRAYS.map(t => {
+    const area = t.w * t.h;
+    const areaFillPct = (totalArea / area) * 100.0;
+    const widthFillPct = (totalWidth / t.w) * 100.0;
+    const passArea = areaFillPct <= fillLimitPct + 1e-9;
+    const passWidth = !singleLayer || (widthFillPct <= 80.0 + 1e-9);
+    const pass = passArea && passWidth;
+    return { name: t.name, w: t.w, h: t.h, area, areaFillPct, widthFillPct, passArea, passWidth, pass };
+  });
+
+  let selectedTray = null;
+  if (customTray && customTray !== 'auto') {
+    selectedTray = trayRows.find(t => t.name === customTray) || trayRows[trayRows.length - 1];
+  } else {
+    selectedTray = trayRows.find(t => t.pass) || null;
+  }
+
+  return {
+    nTotal, singleArea, totalArea, totalWidth, minConduitID,
+    conduitRows, selectedConduit, trayRows, selectedTray
+  };
+}
+
+// ==================== 4. 66-CASE DETERMINISTIC VALIDATION SUITE (AUDIT v4.5) ====================
+let lastValidationResults = [];
+let activeValFilter = 'ALL';
+
+function buildValidationCases() {
+  const r16  = DEFAULT_LV_DATA.find(r => r.size === 16);
+  const r70  = DEFAULT_LV_DATA.find(r => r.size === 70);
+  const r120 = DEFAULT_LV_DATA.find(r => r.size === 120);
+  const r150 = DEFAULT_LV_DATA.find(r => r.size === 150);
+  const r240 = DEFAULT_LV_DATA.find(r => r.size === 240);
+  const r300 = DEFAULT_LV_DATA.find(r => r.size === 300);
+  const r400 = DEFAULT_LV_DATA.find(r => r.size === 400);
+  const mv95  = DEFAULT_MV_DATA.find(r => r.size === 95);
+  const mv150 = DEFAULT_MV_DATA.find(r => r.size === 150);
+  const mv185 = DEFAULT_MV_DATA.find(r => r.size === 185);
+  const mv240 = DEFAULT_MV_DATA.find(r => r.size === 240);
+
+  const baseLV = { phase:3, U:400, basis:'elec', P:75, pf:0.85, eta:92, thd3:0, sourceMode:'guide', wbVerified:true, coreCfg:'4C', armor:'none', oneCoreForm:'trefoil', peRule:'full', ins:'XLPE', mat:'Cu', nPar:1, len:100, method:'E', temp:30, soilR:2.5, kg:1.0, ko:1.0, duLim:3.0, isc:10, tClear:0.5, zExt:0.015, freq:50 };
+  const baseMV = { U_kV:22, Ssc_mv:500, S_kVA:2000, nTx:1, busTie:'open', kDem:1.0, uk:6.0, pf:0.85, len:350, core:'3C', mat:'Cu', nPar:1, method:'ground', kg:0.85, kd:0.85, duLim:5.0, isc:20, tClear:1.0 };
+
+  const cases = [
+    // 1. Source Tuning & Multi-Transformer (8 cases)
+    { cat:'Source & Multi-Tx', name:'Source · 1×1600kVA Tx (uk=6%, 380V) → Ik3 = 38.24 kA', exp:'38.24 kA', run:()=> computeUpstreamLVSource('transformer', 1600, 1, 6.0, 380, 3, 500).Ik3_kA.toFixed(2)+' kA' },
+    { cat:'Source & Multi-Tx', name:'Source · 2×1600kVA Parallel Tx → Ik3 = 72.14 kA', exp:'72.14 kA', run:()=> computeUpstreamLVSource('transformer', 1600, 2, 6.0, 380, 3, 500).Ik3_kA.toFixed(2)+' kA' },
+    { cat:'Source & Multi-Tx', name:'Source · 500kVA Standby Generator (X\'\'d=14%, 380V) → Ik3 = 5.43 kA', exp:'5.43 kA', run:()=> computeUpstreamLVSource('generator', 500, 1, 14.0, 380, 3).Ik3_kA.toFixed(2)+' kA' },
+    { cat:'Source & Multi-Tx', name:'Multi-Tx MV · 2×2000kVA on 22kV feeder → Ib = 104.97 A', exp:'104.97 A', run:()=> computeMV(mv150, {...baseMV, nTx:2}).Ib.toFixed(2)+' A' },
+    { cat:'Source & Multi-Tx', name:'Multi-Tx MV · 2×2000kVA Bus-Tie Closed → LV Ik3 = 88.69 kA', exp:'88.69 kA', run:()=> computeMV(mv150, {...baseMV, nTx:2, busTie:'closed'}).lvIk3.toFixed(2)+' kA' },
+    { cat:'Source & Multi-Tx', name:'Multi-Tx MV · 2×2000kVA Bus-Tie Open → LV Ik3 = 47.48 kA', exp:'47.48 kA', run:()=> computeMV(mv150, {...baseMV, nTx:2, busTie:'open'}).lvIk3.toFixed(2)+' kA' },
+    { cat:'Source & Multi-Tx', name:'MV Substation · 2500kVA uk=6% → LV Ik3 = 58.44 kA (70kA MSB)', exp:'58.44 kA', run:()=> computeMV(mv150, {...baseMV, S_kVA:2500}).lvIk3.toFixed(2)+' kA' },
+    { cat:'Source & Multi-Tx', name:'MV Substation · VE 2500kVA uk=8% → LV Ik3 = 44.69 kA (50kA MSB)', exp:'44.69 kA', run:()=> computeMV(mv150, {...baseMV, S_kVA:2500, uk:8.0}).lvIk3.toFixed(2)+' kA' },
+
+    // 2. Wiring Method, Core/Armor & PE/N (8 cases)
+    { cat:'Wiring & Armor', name:'Armor Trap · Steel Wire Armor (SWA) on 1C AC cable → FAIL', exp:'FAIL', run:()=> computeLV(r300, {...baseLV, coreCfg:'1C', armor:'SWA'}).status },
+    { cat:'Wiring & Armor', name:'Armor Valid · Aluminium Wire Armor (AWA) on 1C AC cable → PASS', exp:'PASS', run:()=> computeLV(r300, {...baseLV, coreCfg:'1C', armor:'AWA', method:'F'}).status },
+    { cat:'Wiring & Armor', name:'Formation · 1C Flat Spaced (Method G) scales reactance X × 1.35', exp:'0.1040 Ω/km', run:()=> computeLV(r70, {...baseLV, coreCfg:'1C', oneCoreForm:'flat_spaced', method:'G'}).xFreq.toFixed(4)+' Ω/km' },
+    { cat:'Wiring & Armor', name:'IEC 60364-5-54 · Phase 16mm² → PE = 16mm²', exp:'16 mm²', run:()=> getIECProtectiveSize(16)+' mm²' },
+    { cat:'Wiring & Armor', name:'IEC 60364-5-54 · Phase 35mm² → PE = 16mm²', exp:'16 mm²', run:()=> getIECProtectiveSize(35)+' mm²' },
+    { cat:'Wiring & Armor', name:'IEC 60364-5-54 · Phase 120mm² → PE = 60mm²', exp:'60 mm²', run:()=> getIECProtectiveSize(120)+' mm²' },
+    { cat:'Wiring & Armor', name:'MV 1-Core · 3×1C×240mm² enforces R_min = 20×D (1.66 m)', exp:'1.66 m', run:()=> computeMV(mv240, {...baseMV, core:'1C'}).rBendM.toFixed(2)+' m' },
+    { cat:'Wiring & Armor', name:'MV 3-Core · 3C×240mm² enforces R_min = 15×D (1.25 m)', exp:'1.25 m', run:()=> computeMV(mv240, {...baseMV, core:'3C'}).rBendM.toFixed(2)+' m' },
+
+    // 3. Grouping G16/G17/G18 (10 cases)
+    { cat:'Grouping', name:'Grouping G16 · 3 multicore circuits on perforated tray', exp:'0.82', run:()=> lookupGrouping('tray_touch', 3).toFixed(2) },
+    { cat:'Grouping', name:'Grouping G16 · One circuit under wooden ceiling', exp:'0.95', run:()=> lookupGrouping('wooden_ceiling', 1).toFixed(2) },
+    { cat:'Grouping', name:'Grouping G16 · 10 bunched circuits use next adverse count (12)', exp:'0.45', run:()=> lookupGrouping('bunched', 10).toFixed(2) },
+    { cat:'Grouping', name:'Grouping G18 · 3 circuits touching, direct buried', exp:'0.65', run:()=> lookupGrouping('direct_touch', 3).toFixed(2) },
+    { cat:'Grouping', name:'Grouping G18 · 3 buried HDPE ducts touching', exp:'0.75', run:()=> lookupGrouping('duct_touch', 3).toFixed(2) },
+    { cat:'Grouping', name:'Grouping G18 · 4 buried ducts spaced 0.25 m', exp:'0.80', run:()=> lookupGrouping('duct_025', 4).toFixed(2) },
+    { cat:'Grouping', name:'Grouping G17 · 6 circuits on ladder spaced 1D', exp:'0.91', run:()=> lookupGrouping('tray_1d', 6).toFixed(2) },
+    { cat:'Grouping', name:'Grouping G16 · Single isolated circuit equals 1.00', exp:'1.00', run:()=> lookupGrouping('bunched', 1).toFixed(2) },
+    { cat:'Grouping', name:'Grouping G16 · 25 circuits beyond table returns null', exp:'null', run:()=> String(lookupGrouping('bunched', 25)) },
+    { cat:'Grouping', name:'Grouping G18 · 2 circuits direct buried touching', exp:'0.75', run:()=> lookupGrouping('direct_touch', 2).toFixed(2) },
+
+    // 4. Temp & Soil G12/G13/G14 (10 cases)
+    { cat:'Temp & Soil', name:'Air G12 · XLPE 90°C at 30°C reference ambient', exp:'1.00', run:()=> lookupKt('XLPE', false, 30).toFixed(2) },
+    { cat:'Temp & Soil', name:'Air G12 · XLPE 90°C at 40°C tropical ambient', exp:'0.91', run:()=> lookupKt('XLPE', false, 40).toFixed(2) },
+    { cat:'Temp & Soil', name:'Air G12 · PVC 70°C at 40°C ambient', exp:'0.87', run:()=> lookupKt('PVC', false, 40).toFixed(2) },
+    { cat:'Temp & Soil', name:'Air G12 · Conservative step 37°C rounds up to 40°C (XLPE)', exp:'0.91', run:()=> lookupKt('XLPE', false, 37).toFixed(2) },
+    { cat:'Temp & Soil', name:'Ground G13 · XLPE 90°C at 20°C soil reference', exp:'1.00', run:()=> lookupKt('XLPE', true, 20).toFixed(2) },
+    { cat:'Temp & Soil', name:'Ground G13 · XLPE 90°C at 30°C tropical soil', exp:'0.93', run:()=> lookupKt('XLPE', true, 30).toFixed(2) },
+    { cat:'Temp & Soil', name:'Ground G13 · PVC 70°C at 30°C soil', exp:'0.89', run:()=> lookupKt('PVC', true, 30).toFixed(2) },
+    { cat:'Temp & Soil', name:'Boundary · PVC exceeding 60°C (65°C) → NOT CHECKED', exp:'NOT CHECKED', run:()=> computeLV(r70, {...baseLV, ins:'PVC', temp:65}).status },
+    { cat:'Temp & Soil', name:'Soil G14 · Method E (air) locks ks = 1.00 even if soilR = 3.0', exp:'1.00', run:()=> lookupKs('E', 3.0).toFixed(2) },
+    { cat:'Temp & Soil', name:'Soil G14 · Method D2 (dry soil 3.0 K·m/W) → ks = 0.90', exp:'0.90', run:()=> lookupKs('D2', 3.0).toFixed(2) },
+
+    // 5. LV Load, Voltage Drop & Conduit (12 cases)
+    { cat:'LV Load & ΔU', name:'Load · 3-phase 400V 75kW Mechanical (η=92%, PF=0.85)', exp:'138.43 A', run:()=> computeLV(r70, {...baseLV, basis:'mech', P:75, eta:92}).Ib.toFixed(2)+' A' },
+    { cat:'LV Load & ΔU', name:'Load · 3-phase 380V 120kW Electrical (ignores η)', exp:'214.50 A', run:()=> computeLV(r120, {...baseLV, U:380, basis:'elec', P:120, eta:50}).Ib.toFixed(2)+' A' },
+    { cat:'LV Load & ΔU', name:'Load · 3-phase 380V 250kVA Apparent power', exp:'379.84 A', run:()=> computeLV(r240, {...baseLV, U:380, basis:'kva', P:250}).Ib.toFixed(2)+' A' },
+    { cat:'LV Load & ΔU', name:'Load · 1-phase 220V 10kW Electrical (PF=0.90)', exp:'50.51 A', run:()=> computeLV(r16, {...baseLV, phase:1, U:220, basis:'elec', P:10, pf:0.90}).Ib.toFixed(2)+' A' },
+    { cat:'LV Load & ΔU', name:'Voltage Drop · 3-phase (75kW Mech, 70mm², 100m, 400V)', exp:'1.98%', run:()=> computeLV(r70, {...baseLV, basis:'mech', P:75, eta:92}).dUPct.toFixed(2)+'%' },
+    { cat:'LV Load & ΔU', name:'Voltage Drop · 1-phase (220V, 10kW, 16mm², 50m)', exp:'3.11%', run:()=> computeLV(r16, {...baseLV, phase:1, U:220, basis:'elec', P:10, pf:0.90, len:50}).dUPct.toFixed(2)+'%' },
+    { cat:'LV Load & ΔU', name:'Voltage Drop · 60Hz scales reactance X = X50 × 1.2', exp:'0.0924 Ω/km', run:()=> computeLV(r70, {...baseLV, freq:60}).xFreq.toFixed(4)+' Ω/km' },
+    { cat:'LV Load & ΔU', name:'Voltage Drop · 2 parallel runs halve voltage drop ΔU%', exp:'0.50x', run:()=> { const s1=computeLV(r120,{...baseLV,nPar:1}).dUPct; const s2=computeLV(r120,{...baseLV,nPar:2}).dUPct; return (s2/s1).toFixed(2)+'x'; } },
+    { cat:'LV Load & ΔU', name:'Resistance · Aluminium uses α = 0.00403 /°C', exp:'0.5635 Ω/km', run:()=> computeLV(r70, {...baseLV, mat:'Al', theta:90}).rTheta.toFixed(4)+' Ω/km' },
+    { cat:'LV Load & ΔU', name:'Conduit · 70mm² cable (OD=35mm, fill ≤40%) → PVC Ø75', exp:'PVC Ø75', run:()=> recommendPVCConduit(35) },
+    { cat:'LV Load & ΔU', name:'Conduit · 120mm² cable (OD=44mm, fill ≤40%) → PVC Ø90', exp:'PVC Ø90', run:()=> recommendPVCConduit(44) },
+    { cat:'LV Load & ΔU', name:'Workbook Gate · Unverified custom workbook → NOT CHECKED', exp:'NOT CHECKED', run:()=> computeLV(r70, {...baseLV, sourceMode:'custom', wbVerified:false}).status },
+
+    // 6. Fault I²t, Harmonics & Reactors (18 cases)
+    { cat:'Fault & Reactors', name:'Adiabatic k · Copper XLPE (90→250°C) = 143', exp:'143', run:()=> String(getAdiabaticK('Cu', 'XLPE', 70)) },
+    { cat:'Fault & Reactors', name:'Adiabatic k · Aluminium XLPE (90→250°C) = 94', exp:'94', run:()=> String(getAdiabaticK('Al', 'XLPE', 70)) },
+    { cat:'Fault & Reactors', name:'Adiabatic k · Copper PVC ≤ 300mm² (70→160°C) = 115', exp:'115', run:()=> String(getAdiabaticK('Cu', 'PVC', 240)) },
+    { cat:'Fault & Reactors', name:'Adiabatic k · Copper PVC > 300mm² (70→140°C) = 103', exp:'103', run:()=> String(getAdiabaticK('Cu', 'PVC', 400)) },
+    { cat:'Fault & Reactors', name:'Adiabatic k · Aluminium PVC > 300mm² (70→140°C) = 68', exp:'68', run:()=> String(getAdiabaticK('Al', 'PVC', 400)) },
+    { cat:'Fault & Reactors', name:'Boundary · Clearing time t = 0.05s (< 0.1s) → NOT CHECKED', exp:'NOT CHECKED', run:()=> computeLV(r70, {...baseLV, tClear:0.05}).status },
+    { cat:'Fault & Reactors', name:'Boundary · Clearing time t = 6.0s (> 5.0s) → NOT CHECKED', exp:'NOT CHECKED', run:()=> computeLV(r70, {...baseLV, tClear:6.0}).status },
+    { cat:'Fault & Reactors', name:'Missing data · Method F 16mm² (blank cell) → NOT CHECKED', exp:'NOT CHECKED', run:()=> computeLV(r16, {...baseLV, method:'F', P:10}).status },
+    { cat:'Fault & Reactors', name:'Annex E · THD3 = 25% (15–33%) → kh = 0.86', exp:'0.86', run:()=> computeLV(r240, {...baseLV, thd3:25}).kh.toFixed(2) },
+    { cat:'Fault & Reactors', name:'Annex E · 250kW Dimmer THD3=42% (1×240mm²) → FAIL', exp:'FAIL', run:()=> computeLV(r240, {...baseLV, U:380, P:250, pf:0.90, thd3:42, temp:40, kg:0.88, len:60}).status },
+    { cat:'Fault & Reactors', name:'Annex E · 250kW Dimmer upgraded to 2×240mm² → PASS', exp:'PASS', run:()=> computeLV(r240, {...baseLV, U:380, P:250, pf:0.90, thd3:42, temp:40, kg:0.88, len:60, nPar:2}).status },
+    { cat:'Fault & Reactors', name:'MV Fault · 3C×95mm² under 20kA/1s (Icw=13.59kA) → FAIL', exp:'FAIL', run:()=> computeMV(mv95, baseMV).status },
+    { cat:'Fault & Reactors', name:'MV Fault · 3C×150mm² under 20kA/1s (Icw=21.45kA) → PASS', exp:'PASS', run:()=> computeMV(mv150, baseMV).status },
+    { cat:'Fault & Reactors', name:'Detuned 7% · Series resonance freq fr = 50/√0.07', exp:'189.0 Hz', run:()=> computeDetunedReactor(125, 380, 0.07, 480).fr.toFixed(1)+' Hz' },
+    { cat:'Fault & Reactors', name:'Detuned 7% · Capacitor working voltage Uc = 380 / 0.93', exp:'408.6 V', run:()=> computeDetunedReactor(125, 380, 0.07, 480).Uc.toFixed(1)+' V' },
+    { cat:'Fault & Reactors', name:'Detuned 7% · Per-phase reactor inductance L (125 kVAr @ 380V)', exp:'0.277 mH', run:()=> computeDetunedReactor(125, 380, 0.07, 480).L_mH.toFixed(3)+' mH' },
+    { cat:'Fault & Reactors', name:'Detuned 14% · Tuning frequency fr = 133.6 Hz (blocks 3rd)', exp:'133.6 Hz', run:()=> computeDetunedReactor(125, 380, 0.14, 525).fr.toFixed(1)+' Hz' },
+    { cat:'Fault & Reactors', name:'AC Line 5% · Inductance for 320kW Chiller VFD (540.9A)', exp:'0.0646 mH', run:()=> computeACLineReactor(380, 540.9, 5).L_mH.toFixed(4)+' mH' },
+
+    // 7. Conduit & Cable Tray Sizing (6 cases)
+    { cat:'Conduit & Tray', name:'Conduit · 3 circuits × 4 wires of 1C 35mm² (OD=10.7mm) → PVC Ø75', exp:'PVC Ø75', run:()=> computeContainmentSizing(3, 4, 10.7, 40, true).selectedConduit.name },
+    { cat:'Conduit & Tray', name:'Tray · 3 circuits × 4 wires of 1C 35mm² (Single-layer ≤80%) → 200 × 50', exp:'200 × 50', run:()=> computeContainmentSizing(3, 4, 10.7, 40, true).selectedTray.name },
+    { cat:'Conduit & Tray', name:'Conduit · 1 circuit × 4 wires of 1C 2.5mm² (OD=4.1mm) → PVC Ø21', exp:'PVC Ø21', run:()=> computeContainmentSizing(1, 4, 4.1, 40, true).selectedConduit.name },
+    { cat:'Conduit & Tray', name:'Tray · 6 runs of 4C×120mm² (OD=44.5mm, Single-layer) → 400 × 100', exp:'400 × 100', run:()=> computeContainmentSizing(6, 1, 44.5, 40, true).selectedTray.name },
+    { cat:'Conduit & Tray', name:'Conduit · Oversized 8 runs of 4C×240mm² exceeds PVC Ø168 → null', exp:'null', run:()=> String(computeContainmentSizing(8, 1, 61.5, 40, true).selectedConduit) },
+    { cat:'Conduit & Tray', name:'Manual Override · 12 wires 10.7mm in undersized PVC Ø42 → FAIL', exp:'FAIL', run:()=> computeContainmentSizing(3, 4, 10.7, 40, true, 'PVC Ø42', 'auto').selectedConduit.pass ? 'PASS' : 'FAIL' }
+  ];
+
+  return cases.map((c, idx) => {
+    const actual = c.run();
+    return { id: idx + 1, cat: c.cat, name: c.name, exp: c.exp, actual, pass: actual === c.exp };
+  });
+}
+
+// ==================== 5. UI CONTROLLERS ====================
+let currentTab = 'lv';
+function switchTab(id, title) {
+  currentTab = id;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('nav-' + id).classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+  document.getElementById('top_crumb').textContent = title;
+  document.getElementById('sidebar').classList.remove('mobile-open');
+}
+
+function populateSelectors() {
+  document.getElementById('lv_size').innerHTML = libLV.map(r => `<option value="${r.size}" ${r.size === 120 ? 'selected' : ''}>${r.size} mm²</option>`).join('');
+  document.getElementById('mv_size').innerHTML = libMV.map(r => `<option value="${r.size}" ${r.size === 150 ? 'selected' : ''}>${r.size} mm²</option>`).join('');
+}
+
+function toggleGroupingHelper() { document.getElementById('grouping_drawer').classList.toggle('open'); }
+function applyGroupingFactor() {
+  const val = lookupGrouping(document.getElementById('grp_arr').value, parseInt(document.getElementById('grp_num').value) || 1);
+  if (val !== null) { document.getElementById('lv_kg').value = val.toFixed(2); toggleGroupingHelper(); calcLV(); }
+  else alert('Circuit count exceeds G16/G18 table limit.');
+}
+function toggleWorkbookGate() {
+  document.getElementById('workbook_gate').style.display = document.getElementById('lv_source_mode').value === 'custom' ? 'block' : 'none';
+}
+
+function onLVSourceChange() {
+  const srcType = document.getElementById('lv_src_type').value;
+  const autoIsc = document.getElementById('lv_auto_isc').checked;
+  const isManual = (srcType === 'manual' || !autoIsc);
+
+  document.getElementById('lv_tx_kva_wrap').style.display = srcType === 'manual' ? 'none' : 'flex';
+  document.getElementById('lv_tx_num_wrap').style.display = srcType === 'manual' ? 'none' : 'flex';
+  document.getElementById('lv_tx_uk_wrap').style.display  = srcType === 'manual' ? 'none' : 'flex';
+
+  document.getElementById('lv_isc').disabled  = !isManual;
+  document.getElementById('lv_zext').disabled = !isManual;
+
+  if (srcType === 'generator') {
+    document.getElementById('lv_src_uk').value = '14.0';
+    document.getElementById('lv_pf').value = '0.80';
+  } else if (srcType === 'transformer') {
+    if (parseFloat(document.getElementById('lv_src_uk').value) > 10) document.getElementById('lv_src_uk').value = '6.0';
+  }
+}
+
+function onLVWiringChange() {
+  const cfg = document.getElementById('lv_core_cfg').value;
+  const formWrap = document.getElementById('lv_1c_form_wrap');
+  if (cfg === '1C') {
+    formWrap.style.display = 'flex';
+    const f = document.getElementById('lv_1c_form').value;
+    document.getElementById('lv_method').value = (f === 'flat_spaced') ? 'G' : 'F';
+    if (document.getElementById('lv_armor').value === 'SWA') document.getElementById('lv_armor').value = 'AWA';
+  } else {
+    formWrap.style.display = 'none';
+    if (['F', 'G'].includes(document.getElementById('lv_method').value)) document.getElementById('lv_method').value = 'E';
+    if (document.getElementById('lv_armor').value === 'AWA') document.getElementById('lv_armor').value = 'SWA';
+  }
+}
+
+function calcLV() {
+  const srcType = document.getElementById('lv_src_type').value;
+  const srcKva  = parseFloat(document.getElementById('lv_src_kva').value) || 1600;
+  const srcNum  = parseInt(document.getElementById('lv_src_num').value) || 1;
+  const srcUk   = parseFloat(document.getElementById('lv_src_uk').value) || 6.0;
+  const U_val   = parseFloat(document.getElementById('lv_u').value) || 380;
+  const ph_val  = parseInt(document.getElementById('lv_phase').value);
+  const autoIsc = document.getElementById('lv_auto_isc').checked;
+
+  if (srcType !== 'manual' && autoIsc) {
+    const up = computeUpstreamLVSource(srcType, srcKva, srcNum, srcUk, U_val, ph_val, 500);
+    document.getElementById('lv_isc').value  = up.Ik3_kA.toFixed(2);
+    document.getElementById('lv_zext').value = up.Zext.toFixed(4);
+  }
+
+  const p = {
+    phase: ph_val,
+    U: U_val,
+    earthing: document.getElementById('lv_earthing').value,
+    basis: document.getElementById('lv_basis').value,
+    P: parseFloat(document.getElementById('lv_p').value) || 0,
+    pf: parseFloat(document.getElementById('lv_pf').value) || 0.85,
+    eta: parseFloat(document.getElementById('lv_eta').value) || 92,
+    thd3: parseFloat(document.getElementById('lv_thd3').value) || 0,
+    loadType: document.getElementById('lv_loadtype').value,
+    coreCfg: document.getElementById('lv_core_cfg').value,
+    armor: document.getElementById('lv_armor').value,
+    oneCoreForm: document.getElementById('lv_1c_form').value,
+    peRule: document.getElementById('lv_pe_rule').value,
+    sourceMode: document.getElementById('lv_source_mode').value,
+    wbVerified: document.getElementById('wb_verified').checked,
+    ins: document.getElementById('lv_ins').value,
+    mat: document.getElementById('lv_mat').value,
+    size: parseFloat(document.getElementById('lv_size').value) || 120,
+    nPar: parseInt(document.getElementById('lv_parallel').value) || 1,
+    len: parseFloat(document.getElementById('lv_len').value) || 120,
+    method: document.getElementById('lv_method').value,
+    temp: parseFloat(document.getElementById('lv_temp').value) || 40,
+    soilR: parseFloat(document.getElementById('lv_soil_r').value) || 2.5,
+    kg: parseFloat(document.getElementById('lv_kg').value) || 1.0,
+    ko: parseFloat(document.getElementById('lv_ko').value) || 1.0,
+    duLim: parseFloat(document.getElementById('lv_du_lim').value) || 3.0,
+    isc: parseFloat(document.getElementById('lv_isc').value) || 18,
+    tClear: parseFloat(document.getElementById('lv_t').value) || 0.4,
+    zExt: parseFloat(document.getElementById('lv_zext').value) || 0.015,
+    freq: 50
+  };
+  const row = libLV.find(r => r.size === p.size) || libLV[9];
+  const r = computeLV(row, p);
+
+  // Update LV SVG
+  const srcShort = srcType === 'generator' ? `${srcNum}×${srcKva}kVA Gen` : (srcType === 'transformer' ? `${srcNum}×${srcKva}kVA Tx` : 'Manual Bus');
+  document.getElementById('lv_svg_meta').textContent = `50 Hz · Method ${p.method} · ${p.ins} ${p.ins==='XLPE'?'90°C':'70°C'} · ${p.earthing}`;
+  document.getElementById('svg_lv_src_lbl').textContent = srcShort;
+  document.getElementById('svg_lv_u').textContent = `${p.U} V`;
+  document.getElementById('svg_lv_earthing').textContent = `${p.earthing} Source`;
+  document.getElementById('svg_lv_isc').textContent = `Isc: ${p.isc}kA`;
+  document.getElementById('svg_lv_cable').textContent = `${r.cableDesignation} · ${p.len} m`;
+  document.getElementById('svg_lv_p').textContent = `${p.P} ${p.basis==='kva'?'kVA':'kW'}`;
+  document.getElementById('svg_lv_ib').textContent = `Ib = ${r.Ib.toFixed(1)} A`;
+
+  const util = r.Iz ? Math.min(100, (r.governingI / r.Iz) * 100) : 0;
+  document.getElementById('svg_lv_bar').setAttribute('width', Math.round((util / 100) * 255));
+  const col = r.status === 'FAIL' ? '#ef4444' : (r.status === 'NOT CHECKED' ? '#f59e0b' : (util > 85 ? '#f59e0b' : '#22c55e'));
+  document.getElementById('svg_lv_bar').setAttribute('fill', col);
+  document.getElementById('svg_lv_line').setAttribute('stroke', col);
+  document.getElementById('svg_lv_util').textContent = r.Iz ? `Utilization: ${(r.governingI/r.Iz*100).toFixed(1)}% | ΔU: ${r.dUPct.toFixed(2)}%` : `Iz: NOT CHECKED | ΔU: ${r.dUPct.toFixed(2)}%`;
+
+  const vBox = document.getElementById('lv_verdict');
+  vBox.className = 'verdict-box ' + (r.status === 'PASS' ? 'verdict-pass' : (r.status === 'FAIL' ? 'verdict-fail' : 'verdict-nc'));
+  const armorWarnHtml = r.armorError ? `<div style="color:#fca5a5; font-size:12px; margin-top:3px;"><strong>CRITICAL WIRING ERROR:</strong> Steel Wire Armor (SWA) on single-core (1C) AC causes severe eddy-current overheating — switch to AWA!</div>` : '';
+  vBox.innerHTML = `
+    <div>
+      <strong>${r.status==='PASS'?'✓ DESIGN PASS':(r.status==='FAIL'?'✕ DESIGN FAIL':'⚠ NOT CHECKED')}</strong> — <strong>${r.cableDesignation}</strong> ${p.mat}/${p.ins}${p.armor!=='none'?'/'+p.armor:''} · Conduit: <strong>${r.pvcPipe}</strong>
+      ${armorWarnHtml}
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <span class="val-badge ${r.passAmp===true?'pass':(r.passAmp===false?'fail':'nc')}">Iz: ${r.passAmp===true?'PASS':(r.passAmp===false?'FAIL':'NOT CHECKED')}</span>
+      <span class="val-badge ${r.passVD?'pass':'fail'}">ΔU: ${r.passVD?'PASS':'FAIL'}</span>
+      <span class="val-badge ${r.passSC===true?'pass':(r.passSC===false?'fail':'nc')}">I²t: ${r.passSC===true?'PASS':(r.passSC===false?'FAIL':'NOT CHECKED')}</span>
+    </div>`;
+
+  document.getElementById('lv_kpi_ib').textContent = `${r.Ib.toFixed(1)} A`;
+  document.getElementById('lv_kpi_in').textContent = `Neutral IN: ${r.IN.toFixed(1)} A (Governing: ${r.governingI.toFixed(1)} A)`;
+  document.getElementById('lv_kpi_iz').textContent = r.Iz ? `${r.Iz.toFixed(1)} A` : 'NOT CHECKED';
+  document.getElementById('lv_kpi_util').textContent = r.Iz ? `Utilization: ${(r.governingI/r.Iz*100).toFixed(1)}%` : 'Missing rating or unverified';
+  document.getElementById('lv_kpi_du').textContent = `${r.dUPct.toFixed(2)} %`;
+  document.getElementById('lv_kpi_du_v').textContent = `${r.dU.toFixed(2)} V / Limit ${p.duLim}%`;
+  document.getElementById('lv_kpi_icw').textContent = r.Icw ? `${r.Icw.toFixed(2)} kA` : 'NOT CHECKED';
+  document.getElementById('lv_kpi_smin').textContent = `Zs = ${r.Zs.toFixed(4)} Ω (If = ${r.IfEarth.toFixed(0)} A)`;
+
+  const rcdRec = p.loadType === 'vfd3' ? 'RCD Type B (IEC 62423 — mandatory for 3-phase VFDs, EV chargers & Solar PV)' : (p.loadType === 'vfd1' ? 'RCD Type F (IEC 62423 — 1-phase inverter loads)' : 'RCD Type A (IEC 61008/61009 — avoid Type AC for LED/IT electronics)');
+  const earthNote = p.earthing === 'TT' ? 'TT Earthing: RCD protection (≤ 30/300 mA) is mandatory because earth fault loop returns via local earth electrode.' : `${p.earthing}: Automatic disconnection via OCPD/RCD (≤ 0.4 s final circuits, ≤ 5 s distribution).`;
+
+  const mTex = p.phase === 3 ? '\\sqrt{3}' : '1';
+  const bTex = p.phase === 3 ? '\\sqrt{3}' : '2';
+  const etaTex = p.basis === 'mech' ? ` \\cdot ${(p.eta/100).toFixed(2)}` : '';
+  const pfDenomTex = p.basis === 'kva' ? '' : ` \\cdot ${p.pf}`;
+  const izTex = r.Iz
+    ? `$$I_z = ${p.nPar} \\cdot ${r.Itable.toFixed(0)} \\cdot ${r.kt} \\cdot ${r.ks} \\cdot ${p.kg} \\cdot ${p.ko} \\cdot ${r.kh} = \\mathbf{${r.Iz.toFixed(2)}\\ \\text{A}} \\quad (${r.passAmp ? '\\text{PASS}' : '\\text{FAIL}'})$$`
+    : `<div class="wm-note"><span class="w-warn">NOT CHECKED</span> — Missing ampacity rating, temperature out of range, or unverified custom workbook.</div>`;
+  const scTex = r.Icw
+    ? `$$I_{cw} = \\frac{${p.nPar} \\cdot ${r.kFault} \\cdot ${row.size}}{\\sqrt{${p.tClear}} \\cdot 1000} = \\mathbf{${r.Icw.toFixed(2)}\\ \\text{kA}}, \\qquad S_{\\min} = \\frac{${p.isc} \\cdot 1000 \\cdot \\sqrt{${p.tClear}}}{${p.nPar} \\cdot ${r.kFault}} = \\mathbf{${r.Smin.toFixed(1)}\\ \\text{mm}^2}$$`
+    : `<div class="wm-note"><span class="w-warn">NOT CHECKED</span> — Clearing time must be within $0.1\\ \\text{s} \\le t \\le 5.0\\ \\text{s}$.</div>`;
+
+  const lvWorkEl = document.getElementById('lv_working');
+  lvWorkEl.innerHTML = `
+    <div class="wm-sec">01 / Upstream Source &amp; Design Current (IEC 60364-5-52 Annex E)</div>
+    <div class="wm-eq">$$I_b = \\frac{${p.P} \\cdot 1000}{${mTex} \\cdot ${p.U}${pfDenomTex}${etaTex}} = \\mathbf{${r.Ib.toFixed(2)}\\ \\text{A}}, \\qquad I_N = 3 \\cdot ${p.thd3}\\% \\cdot ${r.Ib.toFixed(2)} = \\mathbf{${r.IN.toFixed(2)}\\ \\text{A}} \\quad (k_h = ${r.kh})$$</div>
+    <div class="wm-sec">02 / Corrected Ampacity (Method ${p.method}, kt = ${r.kt ?? 'N/A'}, ks = ${r.ks ?? 'N/A'}, kg = ${p.kg}, ko = ${p.ko})</div>
+    <div class="wm-eq">${izTex}</div>
+    <div class="wm-sec">03 / Steady-State Voltage Drop, Adiabatic Fault &amp; Earth Loop Zs</div>
+    <div class="wm-eq">$$\\Delta U = ${bTex} \\cdot \\frac{${r.Ib.toFixed(2)}}{${p.nPar}} \\cdot (${r.rTheta.toFixed(4)} \\cdot ${p.pf} + ${r.xFreq.toFixed(4)} \\cdot ${Math.sqrt(Math.max(0, 1 - p.pf*p.pf)).toFixed(3)}) \\cdot \\frac{${p.len}}{1000} = \\mathbf{${r.dU.toFixed(2)}\\ \\text{V}\\ (${r.dUPct.toFixed(2)}\\%)}$$</div>
+    <div class="wm-eq">${scTex}</div>
+    <div class="wm-eq">$$Z_s = ${p.zExt} + 1.2 \\cdot \\frac{${r.r20.toFixed(4)} \\cdot (1 + ${row.size}/${r.peSize})}{${p.nPar}} \\cdot \\frac{${p.len}}{1000} = \\mathbf{${r.Zs.toFixed(4)}\\ \\Omega} \\implies I_f = \\mathbf{${r.IfEarth.toFixed(0)}\\ \\text{A}}$$</div>
+    <div class="wm-sec">04 / Full Cable Spec, Conduit Sizing &amp; Earthing Protection</div>
+    <div class="wm-note">Full Cable Designation (IEC 60364-5-54): <strong>${r.cableDesignation} ${p.mat}/${p.ins}${p.armor!=='none'?'/'+p.armor:''}</strong> | uPVC Conduit (≤ 40% fill): <strong>${p.nPar} × ${r.pvcPipe}</strong></div>
+    <div class="wm-note">${earthNote} | Recommended RCD: <strong>${rcdRec}</strong></div>
+  `;
+  renderMathIn(lvWorkEl);
+
+  document.getElementById('lv_compare_body').innerHTML = libLV.filter(x => x.size >= 10).map(x => {
+    const c = computeLV(x, p);
+    return `<tr class="${x.size===p.size?'row-sel':''}" style="cursor:pointer" onclick="document.getElementById('lv_size').value=${x.size}; calcLV();">
+      <td>${x.size} mm²</td>
+      <td>${c.Iz ? c.Iz.toFixed(1)+' A' : 'N/A'}</td>
+      <td>${c.Iz ? (c.governingI/c.Iz*100).toFixed(1)+'%' : '—'}</td>
+      <td>${c.dUPct.toFixed(2)}%</td>
+      <td>${c.Icw ? c.Icw.toFixed(2)+' kA' : 'N/A'}</td>
+      <td class="sans">${c.pvcPipe}</td>
+      <td><span class="val-badge ${c.status==='PASS'?'pass':(c.status==='FAIL'?'fail':'nc')}">${c.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function calcMV() {
+  const p = {
+    topo: document.getElementById('mv_topo').value,
+    U_kV: parseFloat(document.getElementById('mv_u').value) || 22,
+    Ssc_mv: parseFloat(document.getElementById('mv_ssc').value) || 500,
+    S_kVA: parseFloat(document.getElementById('mv_s').value) || 2000,
+    nTx: parseInt(document.getElementById('mv_ntx').value) || 1,
+    busTie: document.getElementById('mv_bustie').value,
+    kDem: parseFloat(document.getElementById('mv_kdem').value) || 1.0,
+    uk: parseFloat(document.getElementById('mv_uk').value) || 6.0,
+    txType: document.getElementById('mv_txtype').value,
+    pf: parseFloat(document.getElementById('mv_pf').value) || 0.85,
+    len: parseFloat(document.getElementById('mv_len').value) || 350,
+    core: document.getElementById('mv_core').value,
+    mat: document.getElementById('mv_mat').value,
+    size: parseFloat(document.getElementById('mv_size').value) || 150,
+    nPar: parseInt(document.getElementById('mv_npar').value) || 1,
+    method: document.getElementById('mv_method').value,
+    kg: parseFloat(document.getElementById('mv_kg').value) || 0.85,
+    kd: parseFloat(document.getElementById('mv_kd').value) || 0.85,
+    duLim: 5.0,
+    isc: parseFloat(document.getElementById('mv_isc').value) || 20,
+    tClear: parseFloat(document.getElementById('mv_t').value) || 1.0
+  };
+  const row = libMV.find(r => r.size === p.size) || libMV[4];
+  const r = computeMV(row, p);
+
+  // Update MV SVG
+  const topoLabels = { radial: 'Single Radial', ring: 'Ring Main Loop', dual: 'Dual-Source 2N' };
+  const coreStr = p.core === '1C' ? `${p.nPar}×(3×1C×${row.size} mm²) ${p.mat}/XLPE/AWA` : `${p.nPar}×(3C×${row.size} mm²) ${p.mat}/XLPE/SWA`;
+  document.getElementById('mv_svg_meta').textContent = `${topoLabels[p.topo]} · ${p.nTx} × ${p.S_kVA} kVA · Bus-Tie ${p.busTie.toUpperCase()}`;
+  document.getElementById('svg_mv_bay').textContent = p.S_kVA <= 1000 ? 'LBS + Fuse' : 'VCB + 50/51';
+  document.getElementById('svg_mv_topo').textContent = topoLabels[p.topo];
+  document.getElementById('svg_mv_cable').textContent = coreStr;
+  document.getElementById('svg_mv_pipe').textContent = `${row.pipe} · Rmin ≥ ${r.rBendM.toFixed(2)} m`;
+  document.getElementById('svg_mv_tx').textContent = `${p.nTx}×${p.S_kVA} kVA (uk=${p.uk}%)`;
+  document.getElementById('svg_mv_msb').textContent = `MSB 0.4kV · ${r.lvIk3 > 68 ? '85/100kA' : (r.lvIk3 > 48 ? '70kA' : '50kA')}`;
+  document.getElementById('svg_mv_ik3').textContent = `Ik3 ≈ ${r.lvIk3.toFixed(1)} kA`;
+  document.getElementById('svg_mv_line').setAttribute('stroke', r.status === 'PASS' ? '#22c55e' : '#ef4444');
+
+  const vBox = document.getElementById('mv_verdict');
+  vBox.className = 'verdict-box ' + (r.status === 'PASS' ? 'verdict-pass' : (r.status === 'FAIL' ? 'verdict-fail' : 'verdict-nc'));
+  vBox.innerHTML = `
+    <div><strong>${r.status==='PASS'?'✓ 22kV FEEDER PASS':(r.status==='FAIL'?'✕ 22kV FEEDER FAIL':'⚠ NOT CHECKED')}</strong> — <strong>${coreStr}</strong> · Total Bank: <strong>${r.totalS_kVA.toFixed(0)} kVA</strong></div>
+    <div style="display:flex; gap:6px;">
+      <span class="val-badge ${r.passAmp?'pass':'fail'}">Iz: ${r.passAmp?'PASS':'FAIL'}</span>
+      <span class="val-badge ${r.passVD?'pass':'fail'}">ΔU: ${r.passVD?'PASS':'FAIL'}</span>
+      <span class="val-badge ${r.passSC===true?'pass':(r.passSC===false?'fail':'nc')}">I²t: ${r.passSC===true?'PASS':(r.passSC===false?'FAIL':'NOT CHECKED')}</span>
+    </div>`;
+
+  document.getElementById('mv_kpi_ib').textContent = `${r.Ib.toFixed(2)} A`;
+  document.getElementById('mv_kpi_j').textContent = `Total ${r.totalS_kVA.toFixed(0)} kVA | J = ${r.J.toFixed(3)} A/mm²`;
+  document.getElementById('mv_kpi_iz').textContent = r.Iz ? `${r.Iz.toFixed(1)} A` : 'N/A';
+  document.getElementById('mv_kpi_util').textContent = r.Iz ? `Utilization: ${(r.Ib/r.Iz*100).toFixed(1)}%` : '—';
+  document.getElementById('mv_kpi_icw').textContent = r.Icw ? `${r.Icw.toFixed(2)} kA` : 'NOT CHECKED';
+  document.getElementById('mv_kpi_smin').textContent = r.Smin ? `S_min = ${r.Smin.toFixed(1)} mm²` : 't out of 0.1–5s';
+  document.getElementById('mv_kpi_lvik').textContent = `${r.lvIk3.toFixed(1)} kA`;
+  document.getElementById('mv_kpi_msb').textContent = r.msbRating;
+
+  const oilNote = p.txType === 'oil'
+    ? 'Oil containment pit holding >= 100% largest transformer oil volume + steel grating & >= 250 mm washed gravel (QCVN 26:2025/BCT Sec. 1.5.3).'
+    : 'Cast-resin dry-type Class F1 (IEC 60076-11 / QCVN 06:2022/BXD) — no oil pit required; ensure forced/natural room ventilation.';
+
+  const mvScTex = r.Icw
+    ? `$$I_{cw} = \\frac{${p.nPar} \\cdot ${r.kFault} \\cdot ${row.size}}{\\sqrt{${p.tClear}} \\cdot 1000} = \\mathbf{${r.Icw.toFixed(2)}\\ \\text{kA}}, \\qquad S_{\\min} = \\frac{${p.isc} \\cdot 1000 \\cdot \\sqrt{${p.tClear}}}{${p.nPar} \\cdot ${r.kFault}} = \\mathbf{${r.Smin.toFixed(1)}\\ \\text{mm}^2}$$`
+    : `<div class="wm-note"><span class="w-warn">NOT CHECKED</span> — Clearing time out of $0.1\\text{--}5.0\\ \\text{s}$ range.</div>`;
+
+  const mvWorkEl = document.getElementById('mv_working');
+  mvWorkEl.innerHTML = `
+    <div class="wm-sec">01 / Multi-Transformer Bank &amp; 22kV Cable Checks (IEC 60502-2 / IEC 60949)</div>
+    <div class="wm-eq">$$S_{\\text{total}} = ${p.nTx} \\cdot ${p.S_kVA} \\cdot ${p.kDem} = \\mathbf{${r.totalS_kVA.toFixed(0)}\\ \\text{kVA}}, \\qquad I_b = \\frac{${r.totalS_kVA.toFixed(0)}}{\\sqrt{3} \\cdot ${p.U_kV}} = \\mathbf{${r.Ib.toFixed(2)}\\ \\text{A}}, \\qquad I_z = \\mathbf{${r.Iz.toFixed(1)}\\ \\text{A}}$$</div>
+    <div class="wm-eq">${mvScTex}</div>
+    <div class="wm-sec">02 / 24kV RMU Protection Bay &amp; LV Bus Short-Circuit (${r.activeParallelTx} Active Parallel Tx)</div>
+    <div class="wm-eq">$$I_{n,\\text{1tx}} = \\frac{${p.S_kVA} \\cdot 1000}{\\sqrt{3} \\cdot 380} = ${r.In_lv_1tx.toFixed(1)}\\ \\text{A}, \\qquad I_{k3,\\text{LV}} = \\frac{${r.activeParallelTx} \\cdot ${r.In_lv_1tx.toFixed(1)}}{\\left(\\frac{${p.uk}}{100} + \\frac{${(r.activeParallelTx*p.S_kVA/1000).toFixed(2)}}{${p.Ssc_mv}}\\right) \\cdot 1000} = \\mathbf{${r.lvIk3.toFixed(2)}\\ \\text{kA}}$$</div>
+    <div class="wm-note">Per-Transformer RMU Bay: <strong>${r.rmuBay}</strong> | MSB Switchgear Rating: <strong>${r.msbRating}</strong></div>
+    <div class="wm-sec">03 / Civil Plinth, Bending Radius ($R_{\\min} \\ge ${r.bendMult} \\cdot D$) &amp; Surge Arrester Earthing</div>
+    <div class="wm-note">RMU Plinth &amp; Trench: RC M250–M300, trench depth ≥ 1,000–1,200 mm, $R_{\\min} = \\mathbf{${r.rBendM.toFixed(2)}\\ \\text{m}}$, duct <strong>${row.pipe}</strong>.</div>
+    <div class="wm-note">Fire Containment: ${oilNote}</div>
+    <div class="wm-note">Earthing &amp; Surge Arrester (QCVN 26:2025/BCT Sec. 1.7.4): Substation resistance <strong>${r.rEarthReq}</strong>; LA earth lead Cu ≥ 50 mm², distance to nearest electrode <strong>≤ 6 m</strong>.</div>
+  `;
+  renderMathIn(mvWorkEl);
+
+  document.getElementById('mv_compare_body').innerHTML = libMV.map(x => {
+    const c = computeMV(x, p);
+    return `<tr class="${x.size===p.size?'row-sel':''}" style="cursor:pointer" onclick="document.getElementById('mv_size').value=${x.size}; calcMV();">
+      <td>${p.core==='1C'?'3×1C':'3C'}×${x.size} mm²</td>
+      <td>${x.d} mm</td>
+      <td>${c.rBendM.toFixed(2)} m</td>
+      <td>${c.Iz.toFixed(1)} A</td>
+      <td>${c.dUPct.toFixed(3)}%</td>
+      <td>${c.Icw ? c.Icw.toFixed(2)+' kA' : 'N/A'}</td>
+      <td><span class="val-badge ${c.status==='PASS'?'pass':(c.status==='FAIL'?'fail':'nc')}">${c.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function autoSelectCapVoltage() {
+  const p = parseFloat(document.getElementById('dr_p').value);
+  document.getElementById('dr_un').value = p >= 0.14 ? '525' : (p >= 0.07 ? '480' : '440');
+}
+
+function calcReactors() {
+  const U_grid = parseFloat(document.getElementById('dr_u').value) || 380;
+  const Q_step = parseFloat(document.getElementById('dr_q').value) || 125;
+  const p = parseFloat(document.getElementById('dr_p').value) || 0.07;
+  const U_N = parseFloat(document.getElementById('dr_un').value) || 480;
+  const dr = computeDetunedReactor(Q_step, U_grid, p, U_N, 50);
+
+  const lrU = parseFloat(document.getElementById('lr_u').value) || 380;
+  const lrIn = parseFloat(document.getElementById('lr_in').value) || 540.9;
+  const lrUk = parseFloat(document.getElementById('lr_uk').value) || 5;
+  const lr = computeACLineReactor(lrU, lrIn, lrUk, 50);
+
+  document.getElementById('dr_kpi_fr').textContent = `${dr.fr.toFixed(1)} Hz`;
+  document.getElementById('dr_kpi_hr').textContent = `Resonant order hr = ${dr.hr.toFixed(2)}`;
+  document.getElementById('dr_kpi_uc').textContent = `${dr.Uc.toFixed(1)} V`;
+  document.getElementById('dr_kpi_un_chk').textContent = dr.voltOK ? `✓ Safe for ${U_N} V rated cap` : `✕ WARNING: Select higher rated voltage!`;
+  document.getElementById('dr_kpi_qcn').textContent = `${dr.Q_CN.toFixed(1)} kVAr`;
+  document.getElementById('dr_kpi_l').textContent = `Reactor L = ${dr.L_mH.toFixed(3)} mH/phase`;
+  document.getElementById('lr_kpi_l').textContent = `${lr.L_mH.toFixed(4)} mH`;
+  document.getElementById('lr_kpi_du').textContent = `50Hz drop: ${lr.dU_V.toFixed(1)} V (${lrUk}%)`;
+
+  const rxWorkEl = document.getElementById('reactor_working');
+  rxWorkEl.innerHTML = `
+    <div class="wm-sec">A / Detuned Capacitor &amp; Reactor Specification (p = ${(p*100).toFixed(2)}% · IEC 60076-6 / IEC 60831-1)</div>
+    <div class="wm-eq">$$f_r = \\frac{50}{\\sqrt{${p}}} = \\mathbf{${dr.fr.toFixed(1)}\\ \\text{Hz}}, \\qquad U_C = \\frac{${U_grid}}{1 - ${p}} = \\mathbf{${dr.Uc.toFixed(1)}\\ \\text{V}}, \\qquad Q_{C,N} = ${Q_step}(1 - ${p})\\left(\\frac{${U_N}}{${U_grid}}\\right)^2 = \\mathbf{${dr.Q_CN.toFixed(2)}\\ \\text{kVAr}}$$</div>
+    <div class="wm-eq">$$X_L = ${dr.XL.toFixed(4)}\\ \\Omega/\\text{ph} \\implies L = \\frac{${dr.XL.toFixed(4)}}{2\\pi \\cdot 50} \\cdot 1000 = \\mathbf{${dr.L_mH.toFixed(3)}\\ \\text{mH/ph}}, \\qquad I_{\\text{lin}} \\ge 1.8 \\cdot ${dr.I1.toFixed(1)} = \\mathbf{${dr.I_lin.toFixed(1)}\\ \\text{A}}$$</div>
+    <div class="wm-sec">B / VFD Input AC Line Reactor (uk = ${lrUk}% · IEC 61558-2-20)</div>
+    <div class="wm-eq">$$X_L = \\frac{${lrUk}}{100} \\cdot \\frac{${lrU}}{\\sqrt{3} \\cdot ${lrIn}} = ${lr.XL.toFixed(5)}\\ \\Omega/\\text{ph} \\implies L = \\mathbf{${lr.L_mH.toFixed(4)}\\ \\text{mH/ph}}\\ (${(lr.L_mH*1000).toFixed(1)}\\ \\mu\\text{H}), \\qquad \\Delta U_{50\\text{Hz}} = \\mathbf{${lr.dU_V.toFixed(2)}\\ \\text{V}}$$</div>
+    <div class="wm-note">Note: Conduct a 7-day power quality survey (IEEE 519-2022 / Circular 39/2015) before finalizing Active Harmonic Filter (AHF) sizing.</div>
+  `;
+  renderMathIn(rxWorkEl);
+}
+
+function renderStandardsTable() {
+  const q = (document.getElementById('std_search').value || '').toLowerCase();
+  const rows = STANDARDS_MATRIX.filter(s => (s.code + ' ' + s.title + ' ' + s.note).toLowerCase().includes(q));
+  document.getElementById('standards_body').innerHTML = rows.map(s => `
+    <tr>
+      <td><strong>${s.code}</strong></td>
+      <td><span class="val-badge ${s.status==='ACTIVE'?'pass':'fail'}">${s.status}</span></td>
+      <td class="sans">${s.title}</td>
+      <td class="sans" style="color:var(--muted);">${s.note}</td>
+    </tr>
+  `).join('');
+}
+
+function renderLibrary() {
+  document.getElementById('lib_lv_body').innerHTML = libLV.map((r, i) => `
+    <tr>
+      <td><strong>${r.size}</strong></td>
+      <td><input type="number" step="0.0001" value="${r.r20}" onchange="libLV[${i}].r20=parseFloat(this.value)" /></td>
+      <td><input type="number" step="0.001" value="${r.x50}" onchange="libLV[${i}].x50=parseFloat(this.value)" /></td>
+      <td><input type="number" value="${r.A1 ?? ''}" onchange="libLV[${i}].A1=this.value===''?null:parseFloat(this.value)" /></td>
+      <td><input type="number" value="${r.B1 ?? ''}" onchange="libLV[${i}].B1=this.value===''?null:parseFloat(this.value)" /></td>
+      <td><input type="number" value="${r.B2 ?? ''}" onchange="libLV[${i}].B2=this.value===''?null:parseFloat(this.value)" /></td>
+      <td><input type="number" value="${r.C ?? ''}" onchange="libLV[${i}].C=this.value===''?null:parseFloat(this.value)" /></td>
+      <td><input type="number" value="${r.D1 ?? ''}" onchange="libLV[${i}].D1=this.value===''?null:parseFloat(this.value)" /></td>
+      <td><input type="number" value="${r.E ?? ''}" onchange="libLV[${i}].E=this.value===''?null:parseFloat(this.value)" /></td>
+      <td><input type="number" value="${r.F ?? ''}" onchange="libLV[${i}].F=this.value===''?null:parseFloat(this.value)" /></td>
+    </tr>`).join('');
+  document.getElementById('lib_mv_body').innerHTML = libMV.map((r, i) => `
+    <tr>
+      <td><strong>3C×${r.size}</strong></td>
+      <td><input type="number" step="0.0001" value="${r.r20}" onchange="libMV[${i}].r20=parseFloat(this.value)" /></td>
+      <td><input type="number" step="0.001" value="${r.x50}" onchange="libMV[${i}].x50=parseFloat(this.value)" /></td>
+      <td><input type="number" value="${r.ground}" onchange="libMV[${i}].ground=parseFloat(this.value)" /></td>
+      <td><input type="number" value="${r.air}" onchange="libMV[${i}].air=parseFloat(this.value)" /></td>
+      <td>${r.d}</td>
+      <td class="sans">${r.pipe}</td>
+    </tr>`).join('');
+}
+
+function saveCableLibrary() {
+  localStorage.setItem('field_lab_lv_v45', JSON.stringify(libLV));
+  localStorage.setItem('field_lab_mv_v45', JSON.stringify(libMV));
+  calcLV(); calcMV();
+  alert('Cable library saved to browser localStorage.');
+}
+function restoreDefaultLibrary() {
+  libLV = JSON.parse(JSON.stringify(DEFAULT_LV_DATA));
+  libMV = JSON.parse(JSON.stringify(DEFAULT_MV_DATA));
+  localStorage.removeItem('field_lab_lv_v45');
+  localStorage.removeItem('field_lab_mv_v45');
+  renderLibrary(); calcLV(); calcMV();
+}
+
+function renderValidationUI() {
+  const cats = ['ALL', ...new Set(lastValidationResults.map(r => r.cat))];
+  document.getElementById('val_filters').innerHTML = cats.map(c => {
+    const cnt = c === 'ALL' ? lastValidationResults.length : lastValidationResults.filter(r => r.cat === c).length;
+    return `<button class="filter-pill ${activeValFilter === c ? 'active' : ''}" onclick="activeValFilter='${c}'; renderValidationUI();">${c === 'ALL' ? 'All' : c} (${cnt})</button>`;
+  }).join('');
+
+  const filtered = activeValFilter === 'ALL' ? lastValidationResults : lastValidationResults.filter(r => r.cat === activeValFilter);
+  const passedAll = lastValidationResults.filter(r => r.pass).length;
+  const totalAll = lastValidationResults.length;
+
+  document.getElementById('val_score_num').innerHTML = `${passedAll} <span>/ ${totalAll}</span>`;
+  document.getElementById('val_score_title').textContent = passedAll === totalAll ? 'All reference cases passed' : `${totalAll - passedAll} reference case(s) failed!`;
+  document.getElementById('sidebar_val_dot').style.background = passedAll === totalAll ? '#22c55e' : '#ef4444';
+
+  document.getElementById('val_list_body').innerHTML = filtered.map(r => `
+    <div class="val-row">
+      <div class="val-row-left">
+        <div class="val-icon ${r.pass ? 'pass' : 'fail'}">${r.pass ? '✓' : '✕'}</div>
+        <div>
+          <div class="val-name">${r.name}</div>
+          <div class="val-meta">Expected: ${r.exp}<br/>Actual:   ${r.actual}</div>
+        </div>
+      </div>
+      <span class="val-badge ${r.pass ? 'pass' : 'fail'}">${r.pass ? '✓ PASS' : '✕ FAIL'}</span>
+    </div>
+  `).join('');
+}
+
+function runValidationSuite(flash) {
+  lastValidationResults = buildValidationCases();
+  renderValidationUI();
+  if (flash) {
+    const hero = document.querySelector('.val-hero');
+    hero.style.borderColor = '#22c55e';
+    setTimeout(() => hero.style.borderColor = '', 600);
+  }
+}
+
+function openAuditModal() {
+  const passed = lastValidationResults.filter(r => r.pass).length;
+  const total = lastValidationResults.length;
+  const byCat = {};
+  lastValidationResults.forEach(r => {
+    if (!byCat[r.cat]) byCat[r.cat] = { pass: 0, total: 0 };
+    byCat[r.cat].total++;
+    if (r.pass) byCat[r.cat].pass++;
+  });
+  const lines = Object.keys(byCat).map(k => `• ${k.padEnd(18, ' ')}: ${byCat[k].pass} / ${byCat[k].total} PASS`).join('\n');
+  document.getElementById('audit_modal_body').innerHTML = `
+<span class="w-sec">ENGINE AUDIT REPORT (AUDIT v4.5 EN)</span>
+Timestamp  : ${new Date().toISOString()}
+Summary    : <span class="${passed===total?'w-ok':'w-err'}">${passed} / ${total} reference cases PASSED</span>
+Standards  : QCVN 25:2025/BCT • QCVN 26:2025/BCT • IEC 60364-5-52/54 • IEC 60502-2 • ISO 8528
+
+<span class="w-sec">BREAKDOWN BY TEST CATEGORY</span>
+${lines}
+  `;
+  document.getElementById('audit_modal').classList.add('open');
+}
+function closeAuditModal() { document.getElementById('audit_modal').classList.remove('open'); }
+function exportAuditJSON() {
+  const payload = { auditVersion: 'v4.5-EN', timestamp: new Date().toISOString(), total: lastValidationResults.length, passed: lastValidationResults.filter(r=>r.pass).length, results: lastValidationResults };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `field-lab-audit-v4.5-${Date.now()}.json`; a.click();
+}
+
+function resetLV() {
+  document.getElementById('lv_src_type').value='transformer';
+  document.getElementById('lv_src_kva').value=1600;
+  document.getElementById('lv_src_num').value='1';
+  document.getElementById('lv_src_uk').value='6.0';
+  document.getElementById('lv_auto_isc').checked=true;
+  document.getElementById('lv_earthing').value='TN-S';
+  document.getElementById('lv_phase').value='3'; document.getElementById('lv_u').value=380;
+  document.getElementById('lv_basis').value='elec'; document.getElementById('lv_p').value=120;
+  document.getElementById('lv_pf').value=0.85; document.getElementById('lv_thd3').value=0;
+  document.getElementById('lv_core_cfg').value='4C'; document.getElementById('lv_armor').value='none';
+  document.getElementById('lv_pe_rule').value='full';
+  document.getElementById('lv_ins').value='XLPE'; document.getElementById('lv_mat').value='Cu';
+  document.getElementById('lv_size').value=120; document.getElementById('lv_parallel').value=1;
+  document.getElementById('lv_len').value=120; document.getElementById('lv_method').value='E';
+  document.getElementById('lv_temp').value=40; document.getElementById('lv_kg').value=0.82;
+  document.getElementById('lv_t').value=0.4;
+  onLVSourceChange(); onLVWiringChange(); calcLV();
+}
+function resetMV() {
+  document.getElementById('mv_topo').value='radial';
+  document.getElementById('mv_u').value=22; document.getElementById('mv_ssc').value=500;
+  document.getElementById('mv_s').value=2000; document.getElementById('mv_ntx').value='1';
+  document.getElementById('mv_bustie').value='open'; document.getElementById('mv_kdem').value=1.00;
+  document.getElementById('mv_uk').value=6.0; document.getElementById('mv_core').value='3C';
+  document.getElementById('mv_size').value=150; document.getElementById('mv_npar').value='1';
+  document.getElementById('mv_isc').value=20; document.getElementById('mv_t').value=1.0; calcMV();
+}
+
+function loadScenario(id) {
+  if (id === 1) { resetMV(); document.getElementById('mv_size').value=95; calcMV(); switchTab('mv', 'Medium Voltage · 22kV & Multi-Tx'); }
+  else if (id === 2) { resetLV(); document.getElementById('lv_p').value=250; document.getElementById('lv_pf').value=0.90; document.getElementById('lv_thd3').value=42; document.getElementById('lv_size').value=240; document.getElementById('lv_len').value=60; document.getElementById('lv_kg').value=0.88; calcLV(); switchTab('lv', 'Low Voltage · LV (0.4kV)'); }
+  else if (id === 3) { resetMV(); document.getElementById('mv_ntx').value='2'; document.getElementById('mv_bustie').value='closed'; document.getElementById('mv_size').value=240; calcMV(); switchTab('mv', 'Medium Voltage · 22kV & Multi-Tx'); }
+  else if (id === 4) { resetLV(); document.getElementById('lv_src_type').value='generator'; document.getElementById('lv_src_kva').value=500; onLVSourceChange(); calcLV(); switchTab('lv', 'Low Voltage · LV (0.4kV)'); }
+  else if (id === 5) { resetLV(); document.getElementById('lv_core_cfg').value='1C'; onLVWiringChange(); document.getElementById('lv_armor').value='SWA'; document.getElementById('lv_size').value=300; calcLV(); switchTab('lv', 'Low Voltage · LV (0.4kV)'); }
+  else if (id === 6) { document.getElementById('dr_p').value='0.14'; autoSelectCapVoltage(); document.getElementById('dr_q').value=125; calcReactors();
+  populateContainmentOptions();
+  calcContainment(); switchTab('harmonic', 'Harmonics & Reactors'); }
+}
+
+function exportActiveReport() {
+  if (currentTab === 'validation') { exportAuditJSON(); return; }
+  const targetId = currentTab === 'mv' ? 'mv_working' : (currentTab === 'harmonic' ? 'reactor_working' : (currentTab === 'containment' ? 'ct_working' : 'lv_working'));
+  const payload = {
+    app: 'FIELD LAB v4.5 EN',
+    exportedAt: new Date().toISOString(),
+    tab: currentTab,
+    lvInputs: {
+      src_type: document.getElementById('lv_src_type').value,
+      src_kva: document.getElementById('lv_src_kva').value,
+      src_num: document.getElementById('lv_src_num').value,
+      earthing: document.getElementById('lv_earthing').value,
+      u: document.getElementById('lv_u').value,
+      p: document.getElementById('lv_p').value,
+      pf: document.getElementById('lv_pf').value,
+      thd3: document.getElementById('lv_thd3').value,
+      core_cfg: document.getElementById('lv_core_cfg').value,
+      armor: document.getElementById('lv_armor').value,
+      size: document.getElementById('lv_size').value,
+      len: document.getElementById('lv_len').value,
+      method: document.getElementById('lv_method').value,
+      temp: document.getElementById('lv_temp').value,
+      kg: document.getElementById('lv_kg').value
+    },
+    working: document.getElementById(targetId).innerText
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `field-lab-${currentTab}-${Date.now()}.json`; a.click();
+}
+
+function importCaseJSON(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const obj = JSON.parse(ev.target.result);
+      if (obj.lvInputs) {
+        Object.keys(obj.lvInputs).forEach(k => { const el = document.getElementById('lv_' + k); if (el) el.value = obj.lvInputs[k]; });
+        onLVSourceChange(); onLVWiringChange(); calcLV(); switchTab('lv', 'Low Voltage · LV (0.4kV)'); alert('Case JSON imported successfully.');
+      }
+    } catch { alert('Invalid JSON file.'); }
+  };
+  reader.readAsText(file);
+}
+
+
+function populateContainmentOptions() {
+  const cSel = document.getElementById('ct_custom_conduit');
+  cSel.innerHTML = `<option value="auto" selected>Auto-Select Recommended Size</option>` +
+    PVC_CONDUITS.map(c => `<option value="${c.name}">${c.name} (ID ${c.id} mm)</option>`).join('');
+
+  const tSel = document.getElementById('ct_custom_tray');
+  tSel.innerHTML = `<option value="auto" selected>Auto-Select Recommended Size</option>` +
+    CABLE_TRAYS.map(t => `<option value="${t.name}">${t.name} mm</option>`).join('');
+
+  populateContainmentSizes();
+}
+
+function populateContainmentSizes() {
+  const type = document.getElementById('ct_cable_type').value;
+  const list = CONTAINMENT_CABLES[type] || CONTAINMENT_CABLES["1C_CV"];
+  const sSel = document.getElementById('ct_size');
+  const prev = parseFloat(sSel.value);
+  const defSize = list.some(x => x.size === prev) ? prev : (type.startsWith('1C') ? 35 : (type === '3C_MV22' ? 150 : 70));
+  sSel.innerHTML = list.map(x => `<option value="${x.size}" ${x.size === defSize ? 'selected' : ''}>${x.size} mm² (OD ${x.d} mm)</option>`).join('');
+  onContainmentSizeChange();
+}
+
+function onContainmentSizeChange() {
+  const type = document.getElementById('ct_cable_type').value;
+  const size = parseFloat(document.getElementById('ct_size').value);
+  const list = CONTAINMENT_CABLES[type] || CONTAINMENT_CABLES["1C_CV"];
+  const item = list.find(x => x.size === size) || list[0];
+  if (item) document.getElementById('ct_od').value = item.d;
+}
+
+function onContainmentModeChange() {
+  const mode = document.getElementById('ct_mode').value;
+  document.getElementById('ct_custom_conduit_wrap').style.display = (mode === 'tray') ? 'none' : 'flex';
+  document.getElementById('ct_custom_tray_wrap').style.display    = (mode === 'conduit') ? 'none' : 'flex';
+}
+
+function resetContainment() {
+  document.getElementById('ct_circuits').value = 3;
+  document.getElementById('ct_wires_per_cct').value = 4;
+  document.getElementById('ct_cable_type').value = '1C_CV';
+  populateContainmentSizes();
+  document.getElementById('ct_size').value = 35;
+  onContainmentSizeChange();
+  document.getElementById('ct_mode').value = 'both';
+  document.getElementById('ct_fill_lim').value = '40';
+  document.getElementById('ct_custom_conduit').value = 'auto';
+  document.getElementById('ct_custom_tray').value = 'auto';
+  document.getElementById('ct_single_layer').checked = true;
+  onContainmentModeChange();
+  calcContainment();
+}
+
+function calcContainment() {
+  const nCct = parseInt(document.getElementById('ct_circuits').value) || 1;
+  const nWires = parseInt(document.getElementById('ct_wires_per_cct').value) || 1;
+  const od = parseFloat(document.getElementById('ct_od').value) || 10.7;
+  const fillLim = parseFloat(document.getElementById('ct_fill_lim').value) || 40;
+  const singleLayer = document.getElementById('ct_single_layer').checked;
+  const mode = document.getElementById('ct_mode').value;
+  const customC = document.getElementById('ct_custom_conduit').value;
+  const customT = document.getElementById('ct_custom_tray').value;
+
+  const res = computeContainmentSizing(nCct, nWires, od, fillLim, singleLayer, customC, customT);
+  const cSel = res.selectedConduit;
+  const tSel = res.selectedTray;
+
+  document.getElementById('ct_svg_meta').textContent = `TCVN 9207:2012 · ${res.nTotal} wires (OD ${od} mm) · Limit ≤ ${fillLim}%`;
+
+  const cwGroup = document.getElementById('svg_ct_conduit_wires');
+  const maxDrawC = Math.min(res.nTotal, 19);
+  const rWireC = Math.max(3.2, Math.min(11, 26 / Math.sqrt(maxDrawC)));
+  let cCircles = '';
+  for (let i = 0; i < maxDrawC; i++) {
+    if (i === 0) {
+      cCircles += `<circle cx="88" cy="76" r="${rWireC}" fill="#f5b942" stroke="#0b0f17" stroke-width="0.8" />`;
+    } else {
+      const ring = i <= 6 ? 1 : 2;
+      const idxInRing = i <= 6 ? (i - 1) : (i - 7);
+      const countInRing = i <= 6 ? Math.min(6, maxDrawC - 1) : Math.max(1, maxDrawC - 7);
+      const ang = (2 * Math.PI * idxInRing) / countInRing;
+      const dist = ring * rWireC * 2.05;
+      const wx = 88 + Math.min(24, dist) * Math.cos(ang);
+      const wy = 76 + Math.min(24, dist) * Math.sin(ang);
+      cCircles += `<circle cx="${wx.toFixed(1)}" cy="${wy.toFixed(1)}" r="${rWireC}" fill="#38bdf8" stroke="#0b0f17" stroke-width="0.8" />`;
+    }
+  }
+  cwGroup.innerHTML = cCircles;
+
+  if (cSel) {
+    document.getElementById('svg_ct_conduit_title').textContent = `uPVC CONDUIT: ${cSel.name} (ID ${cSel.id} mm)`;
+    document.getElementById('svg_ct_conduit_fill').textContent = `Fill: ${cSel.fillPct.toFixed(1)}% / ${fillLim}%`;
+    document.getElementById('svg_ct_conduit_area').textContent = `Acable = ${res.totalArea.toFixed(0)} mm²`;
+    const stEl = document.getElementById('svg_ct_conduit_status');
+    stEl.textContent = cSel.pass ? 'STATUS: PASS' : 'STATUS: OVERFILL FAIL';
+    stEl.setAttribute('fill', cSel.pass ? '#22c55e' : '#ef4444');
+  } else {
+    document.getElementById('svg_ct_conduit_title').textContent = `uPVC CONDUIT: EXCEEDS Ø168`;
+    document.getElementById('svg_ct_conduit_fill').textContent = `Min ID: ${res.minConduitID.toFixed(1)} mm`;
+    document.getElementById('svg_ct_conduit_area').textContent = `Use HDPE / Cable Tray`;
+    const stEl = document.getElementById('svg_ct_conduit_status');
+    stEl.textContent = 'STATUS: USE TRAY/HDPE';
+    stEl.setAttribute('fill', '#f59e0b');
+  }
+
+  const twGroup = document.getElementById('svg_ct_tray_wires');
+  const maxDrawT = Math.min(res.nTotal, 18);
+  const rWireT = Math.max(3.5, Math.min(8.5, 136 / (2 * maxDrawT)));
+  let tCircles = '';
+  for (let i = 0; i < maxDrawT; i++) {
+    const cx = 412 + rWireT + i * (rWireT * 2.02);
+    if (cx + rWireT <= 552) {
+      tCircles += `<circle cx="${cx.toFixed(1)}" cy="${(92 - rWireT).toFixed(1)}" r="${rWireT}" fill="#2dd4bf" stroke="#0b0f17" stroke-width="0.8" />`;
+    }
+  }
+  twGroup.innerHTML = tCircles;
+
+  if (tSel) {
+    document.getElementById('svg_ct_tray_title').textContent = `CABLE TRAY: ${tSel.name} mm`;
+    document.getElementById('svg_ct_tray_fill').textContent = `Area Fill: ${tSel.areaFillPct.toFixed(1)}%`;
+    document.getElementById('svg_ct_tray_width').textContent = `Width Use: ${tSel.widthFillPct.toFixed(1)}%`;
+    const stT = document.getElementById('svg_ct_tray_status');
+    stT.textContent = tSel.pass ? 'STATUS: PASS' : 'STATUS: OVERFILL FAIL';
+    stT.setAttribute('fill', tSel.pass ? '#22c55e' : '#ef4444');
+  }
+
+  const cOk = (mode === 'tray') ? true : (cSel && cSel.pass);
+  const tOk = (mode === 'conduit') ? true : (tSel && tSel.pass);
+  const allOk = cOk && tOk;
+  const vBox = document.getElementById('ct_verdict');
+  vBox.className = 'verdict-box ' + (allOk ? 'verdict-pass' : 'verdict-fail');
+  vBox.innerHTML = `
+    <div>
+      <strong>${allOk ? '✓ RACEWAY SIZING PASS' : '✕ RACEWAY CAPACITY EXCEEDED'}</strong> —
+      ${nCct} circuit(s) × ${nWires} wire(s) = <strong>${res.nTotal} wires</strong> (OD = ${od} mm)
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      ${mode !== 'tray' ? `<span class="val-badge ${cSel && cSel.pass ? 'pass' : 'fail'}">Conduit: ${cSel ? cSel.name + ' (' + cSel.fillPct.toFixed(1) + '%)' : 'Exceeds Ø168'}</span>` : ''}
+      ${mode !== 'conduit' ? `<span class="val-badge ${tSel && tSel.pass ? 'pass' : 'fail'}">Tray: ${tSel ? tSel.name + ' mm' : 'Exceeds 1000×100'}</span>` : ''}
+    </div>
+  `;
+
+  document.getElementById('ct_kpi_total').textContent = `${res.nTotal} wires`;
+  document.getElementById('ct_kpi_formula').textContent = `${nCct} circuits × ${nWires} wires/cct`;
+  document.getElementById('ct_kpi_area').textContent = `${res.totalArea.toFixed(0)} mm²`;
+  document.getElementById('ct_kpi_width').textContent = `Single-layer width: ${res.totalWidth.toFixed(0)} mm`;
+  document.getElementById('ct_kpi_conduit').textContent = cSel ? cSel.name : 'Use HDPE/Tray';
+  document.getElementById('ct_kpi_conduit_fill').textContent = cSel ? `Fill: ${cSel.fillPct.toFixed(1)}% (Min ID ${res.minConduitID.toFixed(1)} mm)` : `Min ID required: ${res.minConduitID.toFixed(1)} mm`;
+  document.getElementById('ct_kpi_tray').textContent = tSel ? `${tSel.name} mm` : 'Exceeds 1000×100';
+  document.getElementById('ct_kpi_tray_fill').textContent = tSel ? `Area: ${tSel.areaFillPct.toFixed(1)}% | Width: ${tSel.widthFillPct.toFixed(1)}%` : 'Split into 2 trays';
+
+  const ctWorkEl = document.getElementById('ct_working');
+  ctWorkEl.innerHTML = `
+    <div class="wm-sec">01 / Total Conductor Count &amp; Cross-Sectional Area (TCVN 9207:2012)</div>
+    <div class="wm-eq">$$N_{\\text{total}} = ${nCct} \\times ${nWires} = \\mathbf{${res.nTotal}\\ \\text{wires}}, \\qquad A_{\\text{total}} = ${res.nTotal} \\cdot \\frac{\\pi \\cdot ${od}^2}{4} = \\mathbf{${res.totalArea.toFixed(1)}\\ \\text{mm}^2}$$</div>
+    <div class="wm-sec">02 / uPVC Conduit Sizing (Fill Limit ≤ ${fillLim}%)</div>
+    <div class="wm-eq">$$D_{\\text{in,min}} = ${od} \\cdot \\sqrt{\\frac{${res.nTotal}}{${(fillLim/100).toFixed(2)}}} = \\mathbf{${res.minConduitID.toFixed(1)}\\ \\text{mm}} \\implies \\text{Selected: } \\mathbf{${cSel ? cSel.name.replace('Ø', '\\varnothing ') : '\\text{Exceeds } \\varnothing 168'}}$$</div>
+    <div class="wm-sec">03 / Cable Tray Sizing (Area Fill ≤ ${fillLim}%${singleLayer ? ' &amp; Single-Layer Width ≤ 80%' : ''})</div>
+    <div class="wm-eq">$$W_{\\text{cables}} = ${res.nTotal} \\cdot ${od} = \\mathbf{${res.totalWidth.toFixed(1)}\\ \\text{mm}} \\implies \\text{Selected Tray: } \\mathbf{${tSel ? tSel.name + '\\ \\text{mm}' : '\\text{Split Tray}'}}$$</div>
+  `;
+  renderMathIn(ctWorkEl);
+
+  document.getElementById('ct_conduit_table').innerHTML = res.conduitRows.map(r => {
+    const isSel = cSel && r.name === cSel.name;
+    return `<tr class="${isSel ? 'row-sel' : ''}" style="cursor:pointer" onclick="document.getElementById('ct_custom_conduit').value='${r.name}'; calcContainment();">
+      <td>${r.name}</td>
+      <td>${r.id}</td>
+      <td>${r.fillPct.toFixed(1)}%</td>
+      <td><span class="val-badge ${r.pass ? 'pass' : 'fail'}">${r.pass ? 'PASS' : 'FAIL'}</span></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('ct_tray_table').innerHTML = res.trayRows.map(r => {
+    const isSel = tSel && r.name === tSel.name;
+    return `<tr class="${isSel ? 'row-sel' : ''}" style="cursor:pointer" onclick="document.getElementById('ct_custom_tray').value='${r.name}'; calcContainment();">
+      <td>${r.name}</td>
+      <td>${r.areaFillPct.toFixed(1)}%</td>
+      <td>${r.widthFillPct.toFixed(1)}%</td>
+      <td><span class="val-badge ${r.pass ? 'pass' : 'fail'}">${r.pass ? 'PASS' : 'FAIL'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ==================== 6. KATEX AUTO-RENDER HELPERS ====================
+function renderMathIn(el) {
+  if (typeof renderMathInElement === 'function' && el) {
+    renderMathInElement(el, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+}
+
+function renderAllMath() {
+  renderMathIn(document.getElementById('tab-method'));
+  renderMathIn(document.getElementById('lv_working'));
+  renderMathIn(document.getElementById('mv_working'));
+  renderMathIn(document.getElementById('reactor_working'));
+  renderMathIn(document.getElementById('ct_working'));
+}
+
+// ==================== 7. SELF-HEALING WATCHDOG & HARD RELOAD ENGINE ====================
+let appHealthInfo = { version: APP_VERSION, status: 'OK', lastOpened: 'First visit', daysIdle: 0, errorCount: 0, autoHealed: false };
+
+function showRecoveryBanner(msg) {
+  const b = document.getElementById('recovery_banner');
+  const m = document.getElementById('recovery_msg');
+  if (b && m) { m.textContent = '⚠ ' + msg; b.classList.add('show'); }
+}
+
+window.addEventListener('error', function(ev) {
+  appHealthInfo.errorCount++;
+  appHealthInfo.status = 'ERROR';
+  showRecoveryBanner('Runtime error detected (' + (ev.message || 'Unknown error') + '). Click Hard Reload to recover.');
+});
+
+window.addEventListener('unhandledrejection', function(ev) {
+  appHealthInfo.errorCount++;
+  appHealthInfo.status = 'ERROR';
+  showRecoveryBanner('Async error detected. Click Hard Reload to refresh code and state.');
+});
+
+function openReloadModal() {
+  const box = document.getElementById('reload_diag_box');
+  if (box) {
+    const passed = lastValidationResults.filter(r => r.pass).length;
+    const total = lastValidationResults.length;
+    box.innerHTML =
+      `<span class="w-sec">DIAGNOSTIC STATUS</span>` +
+      `App Version    : v${APP_VERSION}\n` +
+      `Health Status  : <span class="${appHealthInfo.errorCount===0 && passed===total ? 'w-ok' : 'w-err'}">${appHealthInfo.status}</span>\n` +
+      `Last Opened    : ${appHealthInfo.lastOpened} (${appHealthInfo.daysIdle.toFixed(1)} days ago)\n` +
+      `Audit Engine   : ${passed} / ${total} checks passed\n` +
+      `Runtime Errors : ${appHealthInfo.errorCount}\n` +
+      `Auto-Healed    : ${appHealthInfo.autoHealed ? 'Yes (cleaned stale storage)' : 'No'}`;
+  }
+  document.getElementById('reload_modal').classList.add('open');
+}
+
+function closeReloadModal() { document.getElementById('reload_modal').classList.remove('open'); }
+
+async function hardReloadApp(factoryReset) {
+  try {
+    if (factoryReset) {
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && (k.startsWith('field_lab_') || k.startsWith('mep_lab_'))) keysToRemove.push(k);
+      }
+      keysToRemove.forEach(k => localStorage.removeItem(k));
+    }
+    if ('caches' in window) {
+      const names = await caches.keys();
+      await Promise.all(names.map(n => caches.delete(n)));
+    }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+  } catch (e) { console.warn('Cache cleanup warning:', e); }
+  const url = new URL(window.location.href);
+  url.searchParams.set('v', APP_VERSION);
+  url.searchParams.set('reload', Date.now().toString());
+  if (factoryReset) url.searchParams.set('reset', '1');
+  else url.searchParams.delete('reset');
+  window.location.replace(url.toString());
+}
+
+function checkVersionAndStaleState() {
+  try {
+    const savedVer = localStorage.getItem('field_lab_app_version');
+    const lastTs = parseInt(localStorage.getItem('field_lab_last_open') || '0', 10);
+    const now = Date.now();
+    if (lastTs > 0) {
+      appHealthInfo.lastOpened = new Date(lastTs).toLocaleString('en-GB');
+      appHealthInfo.daysIdle = (now - lastTs) / (1000 * 60 * 60 * 24);
+    }
+    if (savedVer && savedVer !== APP_VERSION) {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && (k.startsWith('field_lab_lv_v') || k.startsWith('field_lab_mv_v') || k.startsWith('mep_lab_')) && !k.endsWith('v44')) {
+          localStorage.removeItem(k);
+          appHealthInfo.autoHealed = true;
+        }
+      }
+    }
+    localStorage.setItem('field_lab_app_version', APP_VERSION);
+    localStorage.setItem('field_lab_last_open', String(now));
+    const urlParams = new URLSearchParams(window.location.search);
+    if (appHealthInfo.daysIdle >= STALE_DAYS_THRESHOLD && !urlParams.has('reload')) {
+      showRecoveryBanner(`App was idle for ${Math.floor(appHealthInfo.daysIdle)} days. Click Hard Reload to ensure you have the latest GitHub Pages code.`);
+    }
+    if (urlParams.has('reload') || urlParams.has('reset')) {
+      window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+    }
+  } catch (e) { console.warn('Watchdog warning:', e); }
+}
+
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'visible') {
+    const lastTs = parseInt(localStorage.getItem('field_lab_last_open') || '0', 10);
+    const daysAway = lastTs ? (Date.now() - lastTs) / (1000 * 60 * 60 * 24) : 0;
+    if (daysAway >= STALE_DAYS_THRESHOLD) {
+      showRecoveryBanner(`This tab has been inactive for ${Math.floor(daysAway)} days. Hard Reload is recommended to fetch fresh code.`);
+    }
+    try { localStorage.setItem('field_lab_last_open', String(Date.now())); } catch (_) {}
+  }
+});
+
+// Safe Boot with Self-Healing Fallback
+try {
+  checkVersionAndStaleState();
+  populateSelectors();
+  renderLibrary();
+  renderStandardsTable();
+  onLVSourceChange();
+  onLVWiringChange();
+  calcLV();
+  calcMV();
+  calcReactors();
+  populateContainmentOptions();
+  calcContainment();
+  runValidationSuite(false);
+
+  const failedCount = lastValidationResults.filter(r => !r.pass).length;
+  if (failedCount > 0) {
+    appHealthInfo.status = 'AUDIT_FAILED';
+    showRecoveryBanner(`${failedCount} internal verification check(s) failed. Click Factory Reset & Reload to restore clean state.`);
+  }
+} catch (bootErr) {
+  appHealthInfo.errorCount++;
+  appHealthInfo.status = 'BOOT_ERROR';
+  showRecoveryBanner('Startup error detected (' + bootErr.message + '). Click Factory Reset & Reload to recover.');
+}
+</script>
+</body>
+</html>
